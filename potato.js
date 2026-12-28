@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 
 const HOUR = 3600;
 const LENGTH = { session: 7 * 24 * HOUR, start: 600 };
-const settings = (env) => ({ issuer: (env.POTATO_URL || 'https://potato.coditas.org').replace(/\/+$/, ''), home: env.APP_URL || 'https://clack.coditas.net', domain: (env.ALLOWED_DOMAIN || 'coditas.com').toLowerCase(), scope: env.POTATO_SCOPE || 'openid email profile' });
+const settings = (env) => ({ issuer: (env.POTATO_URL || 'https://potato.coditas.org').replace(/\/+$/, ''), home: (env.APP_URL || 'https://clack.coditas.net').replace(/\/+$/, ''), domain: (env.ALLOWED_DOMAIN || 'coditas.com').toLowerCase(), scope: env.POTATO_SCOPE || 'openid email profile' });
 const problem = (name, message) => Object.assign(new Error(message), { problem: name });
 
 async function json(url, options) {
@@ -58,7 +58,7 @@ function potato(env) {
     user: (header) => open('session', header),
     async start() {
       const { authorize } = await where(), state = random(), nonce = random(), verifier = random(), url = new URL(authorize);
-      const ask = { response_type: 'code', client_id: id, redirect_uri: home, scope, state, nonce, code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' };
+      const ask = { response_type: 'code', client_id: id, redirect_uri: `${home}/auth/callback`, scope, state, nonce, code_challenge: crypto.createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256' };
       for (const [k, v] of Object.entries(ask)) url.searchParams.set(k, v);
       return { url: url.href, cookie: seal('start', { state, nonce, verifier }) };
     },
@@ -66,7 +66,7 @@ function potato(env) {
       const began = open('start', header);
       if (!began || !same(began.state, query.get('state'))) throw problem('expired', 'the state does not match');
       if (query.has('error')) throw problem(query.get('error') === 'access_denied' ? 'denied' : 'failed', `Potato answered ${query.get('error').slice(0, 60)}`);
-      const at = await where(), body = new URLSearchParams({ grant_type: 'authorization_code', code: query.get('code'), redirect_uri: home, code_verifier: began.verifier }), headers = { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' };
+      const at = await where(), body = new URLSearchParams({ grant_type: 'authorization_code', code: query.get('code'), redirect_uri: `${home}/auth/callback`, code_verifier: began.verifier }), headers = { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' };
       if (at.auth && !at.auth.includes('client_secret_post')) headers.Authorization = `Basic ${Buffer.from(`${encodeURIComponent(id)}:${encodeURIComponent(secret)}`).toString('base64')}`;
       else { body.set('client_id', id); body.set('client_secret', secret); }
       const token = await json(at.token, { method: 'POST', headers, body });

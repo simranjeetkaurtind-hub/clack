@@ -23,7 +23,7 @@ before(async () => {
     if (url.pathname === '/me') return send(req.headers.authorization === 'Bearer good' ? { sub: '1', ...person } : {}, req.headers.authorization === 'Bearer good' ? 200 : 401);
     if (url.pathname === '/token') {
       tokenCalls++; let body = ''; for await (const c of req) body += c; const q = new URLSearchParams(body);
-      const ok = q.get('client_secret') === SECRET && q.get('code') === 'code1' && q.get('redirect_uri') === APP && crypto.createHash('sha256').update(q.get('code_verifier')).digest('base64url') === asked.get('code_challenge');
+      const ok = q.get('client_secret') === SECRET && q.get('code') === 'code1' && q.get('redirect_uri') === `${APP}/auth/callback` && crypto.createHash('sha256').update(q.get('code_verifier')).digest('base64url') === asked.get('code_challenge');
       if (!ok) return send({ error: 'invalid_grant' }, 400);
       return send({ access_token: 'good', ...(withIdToken ? { id_token: `x.${b64({ iss: IDP, aud: ID, exp: Date.now() / 1000 + 60, nonce: asked.get('nonce'), sub: '1', ...person, ...withIdToken })}.x` } : {}) });
     }
@@ -41,7 +41,7 @@ async function begin() {
 async function signIn(who, token) {
   person = who; withIdToken = token; tokenCalls = 0;
   const cookie = await begin();
-  return get(`${APP}/?code=code1&state=${asked.get('state')}`, cookie);
+  return get(`${APP}/auth/callback?code=code1&state=${asked.get('state')}`, cookie);
 }
 
 test('nobody sees the page before signing in', async () => {
@@ -65,8 +65,8 @@ test('a token for another app or sign-in is refused', async () => {
 });
 test('a callback that this browser did not start is refused', async () => {
   person = { email: 'a@coditas.com' }; withIdToken = null; tokenCalls = 0; const cookie = await begin();
-  assert.equal((await get(`${APP}/?code=code1&state=${asked.get('state')}`)).status, 403);
-  assert.equal((await get(`${APP}/?code=code1&state=wrong`, cookie)).status, 403);
+  assert.equal((await get(`${APP}/auth/callback?code=code1&state=${asked.get('state')}`)).status, 403);
+  assert.equal((await get(`${APP}/auth/callback?code=code1&state=wrong`, cookie)).status, 403);
   assert.equal(tokenCalls, 0);
 });
 test('a changed session cookie is refused', async () => {
@@ -75,11 +75,11 @@ test('a changed session cookie is refused', async () => {
   assert.match(await (await get(APP, forged)).text(), /Sign in with Potato/);
 });
 test('cancelling says so', async () => {
-  const cookie = await begin(), res = await get(`${APP}/?error=access_denied&state=${asked.get('state')}`, cookie);
+  const cookie = await begin(), res = await get(`${APP}/auth/callback?error=access_denied&state=${asked.get('state')}`, cookie);
   assert.match(await res.text(), /cancelled/);
 });
 test('odd addresses do not break it', async () => {
-  for (const u of ['//', '/%zz', '/?state', '/?code=a&state=b', '/x']) assert.ok((await get(APP + u)).status < 500, u);
+  for (const u of ['//', '/%zz', '/?state', '/auth/callback?code=a&state=b', '/auth/callback', '/x']) assert.ok((await get(APP + u)).status < 500, u);
   assert.equal((await get(`${APP}/health`)).status, 200);
 });
 test('without a client the page is open', async () => {

@@ -40,11 +40,9 @@ async function handle(req, res) {
       return login(req, res, 502, 'failed');
     }
   }
-  if (pathname !== '/') return plain(res, 404, 'Not found');
-
-  // Potato sends people back to the app's own address.
-  const query = new URLSearchParams(search);
-  if (query.has('state') && (query.has('code') || query.has('error'))) {
+  if (pathname === '/auth/callback') {
+    const query = new URLSearchParams(search);
+    if (!query.has('code') && !query.has('error')) return go(res, '/', []);
     try {
       const cookie = await auth.finish(query, req.headers.cookie);
       return go(res, '/', [cookie, auth.clear('start')]);
@@ -53,6 +51,8 @@ async function handle(req, res) {
       return login(req, res, error.problem === 'failed' || !error.problem ? 502 : 403, error.problem || 'failed', [auth.clear('start')]);
     }
   }
+
+  if (pathname !== '/') return plain(res, 404, 'Not found');
 
   const user = auth.user(req.headers.cookie);
   if (!user) return login(req, res, 200);
@@ -67,5 +67,5 @@ http.createServer((req, res) => {
   });
 }).listen(port, () => {
   console.log(`Clack start page on port ${port}, Potato sign-in ${auth ? 'on' : 'off'}`);
-  if (process.env.POTATO_CHECK === '1' || auth) potato.describe(process.env).then((text) => console.log(text));
+  if (auth) potato.describe(process.env).then((text) => console.log(text));
 });

@@ -9,5 +9,6 @@ services:
     start: node server.js
     port: 3000
     healthcheck: /health
-env:
-  POTATO_CHECK: "1"   # writes Potato's sign-in addresses to the log at start
+secrets:
+  - POTATO_CLIENT_ID
+  - POTATO_CLIENT_SECRET
