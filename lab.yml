@@ -1,0 +1,11 @@
+version: 1
+name: clack
+runtime: node22
+size: small
+build:
+  install: npm ci
+services:
+  web:
+    start: node server.js
+    port: 3000
+    healthcheck: /health
