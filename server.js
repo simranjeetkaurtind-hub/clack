@@ -6,7 +6,8 @@ const path = require('node:path');
 const { potato } = require('./potato');
 
 const page = fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
-const loginPage = fs.readFileSync(path.join(__dirname, 'public', 'login.html'), 'utf8');
+// The sign-in page uses the same typeface as the start page, which carries it inline.
+const loginPage = fs.readFileSync(path.join(__dirname, 'public', 'login.html'), 'utf8').replace('/*fonts*/', () => (page.match(/@font-face\s*{[^}]*}/g) || []).join('\n'));
 const port = Number(process.env.PORT) || 3000;
 const auth = potato(process.env);
 
