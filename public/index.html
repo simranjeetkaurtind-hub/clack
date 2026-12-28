@@ -18,8 +18,8 @@ button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ring);outline-offset:2px}
 main:focus{outline:none}
 header{display:flex;align-items:center;gap:10px;height:56px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--border)}
-h1{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0}
-h1 svg{width:26px;height:26px}
+header h1{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0}
+header h1 svg{width:26px;height:26px}
 #note{font-size:14px;font-weight:600;padding:4px 12px;background:#feebec;color:#ce2c31;border-radius:99px}
 .sp{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
@@ -43,7 +43,7 @@ section.now{border-color:#abbdf9;box-shadow:0 0 0 3px #edf2fe}
 .box.solid rect{fill:var(--ink);stroke:var(--ink)}.box.solid text{fill:#fff}
 .bar rect,.dot circle{fill:var(--accent)}
 .plate{fill:#fff}
-.draw text{fill:var(--ink);white-space:pre}.c-mark text{fill:var(--accent)}
+.draw text{fill:var(--ink);white-space:pre}.draw .c-soft text{fill:var(--soft)}.c-mark text{fill:var(--accent)}
 .h0 rect{fill:#edf2fe;stroke:#abbdf9}.h0 text{fill:#1f2d5c}.path.h0 path{stroke:#abbdf9}
 .h1 rect{fill:#e0f8f3;stroke:#83cdc1}.h1 text{fill:#0d3d38}.path.h1 path{stroke:#83cdc1}
 .h2 rect{fill:#ffefd6;stroke:#f5ae73}.h2 text{fill:#582d1d}.path.h2 path{stroke:#f5ae73}
@@ -54,6 +54,17 @@ section.now{border-color:#abbdf9;box-shadow:0 0 0 3px #edf2fe}
 .can{cursor:text}
 @keyframes ring{from{stroke:var(--accent);stroke-width:4}}@keyframes ink{from{fill:var(--accent)}}@keyframes in{from{opacity:0}}@keyframes tint{from{background:#edf2fe}}
 .fresh.box rect{animation:ring 2s ease-out}.fresh.text text{animation:ink 2s ease-in}.born{animation:in .25s ease-out}
+/* A page with headings is one document on one sheet. */
+section>:is(h1,h2,h3,p,ul,ol){margin:0;max-width:46em;overflow-wrap:anywhere;cursor:text;border-radius:6px}
+section h1{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:600;max-width:none!important}
+section h2{font-size:25px;line-height:1.2;letter-spacing:-.02em;font-weight:600}section h3{font-size:19px;line-height:1.3;font-weight:600}
+section>:is(p,ul,ol){font-size:17px;line-height:1.6}section>:is(ul,ol){padding-left:1.5em}section li{padding:3px 0 3px 4px}section li::marker{color:var(--soft)}.lt{display:block;margin-bottom:6px}
+section>.fresh,section li.fresh{animation:tint 2s ease-in}
+#blocks.doc{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px #0000000a;padding:clamp(20px,4.5vw,56px);gap:0}
+#blocks.doc section{border:0;box-shadow:none;border-radius:0;padding:0;margin-top:22px}#blocks.doc section:first-child{margin-top:0}
+#blocks.doc .is-heading:has(h2){margin-top:52px}#blocks.doc .is-heading:has(h3){margin-top:32px}#blocks.doc .is-heading+section{margin-top:12px}#blocks.doc .is-heading:has(h1)+.is-para p{font-size:20px;line-height:1.5;color:var(--soft)}
+#hear{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:min(760px,calc(100% - 32px));display:flex;align-items:center;gap:10px;background:#1c2024eb;color:#fff;border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35;z-index:3;pointer-events:none}
+#hear:not(.busy):has(#words:empty){display:none}#hear i{display:none;font-style:normal;color:#abbdf9;white-space:nowrap}#hear.busy i{display:block}
 #points{padding:20px;position:sticky;top:28px}
 #points h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;margin:0 0 12px}
 #points h2 .ic{color:#cc4e00;width:18px;height:18px}
@@ -81,7 +92,7 @@ kbd{font:inherit;font-size:12px;font-weight:400;border:1px solid #ffffff59;borde
 #home{display:flex;align-items:center;gap:9px;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;cursor:pointer}
 /* Start page */
 #land{display:none;grid-row:1/-1;overflow:auto;background:#fff;scroll-behavior:smooth}
-body.home>#land{display:block}body.home>:is(header,main,#dock,#log){display:none}
+body.home>#land{display:block}body.home>:is(header,main,#dock,#log,#hear){display:none}
 #land h2{font-size:clamp(30px,3.4vw,44px);line-height:1.08;letter-spacing:-.035em;font-weight:600;margin:0;text-wrap:balance}
 .top,.band,#land footer{padding-inline:max(20px,calc((100% - 1200px)/2))}
 .top{background:#3e63dd;color:#fff;padding-bottom:36px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:56px;align-items:center}
@@ -128,8 +139,8 @@ figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:12px;text
 #log{position:fixed;right:20px;top:76px;bottom:92px;width:min(460px,calc(100% - 40px));background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 40px #00000026;padding:20px;overflow:auto;z-index:4}
 #log h2{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600;margin:0 0 14px}
 #log h2 button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:8px;background:none;cursor:pointer}#log h2 button:hover{background:var(--muted)}
-#log form{display:flex;gap:8px}
-#log input{flex:1;height:40px;border:1px solid var(--border);border-radius:8px;padding:0 12px;background:#fff}
+#log form{display:grid;gap:8px;justify-items:end}
+#log textarea{width:100%;height:92px;resize:vertical;border:1px solid var(--border);border-radius:8px;padding:9px 12px;background:#fff}
 #log .btn{height:40px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #mic,#sum{margin:12px 0 0;font-size:14px;color:var(--soft)}#sum{color:var(--ink)}
@@ -201,7 +212,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
    Commands: add_block, update_block, convert_block, delete_block, undo, no_change. */
 (function (G) {
   const C = G.Clack = G.Clack || {};
-  const TYPES = ['notes', 'text', 'cards', 'web', 'table', 'chart', 'flow'];
+  const TYPES = ['heading', 'para', 'list', 'notes', 'text', 'cards', 'web', 'table', 'chart', 'flow'];
   const MAX_DEPTH = 3; // levels below the parent
 
   const clone = o => JSON.parse(JSON.stringify(o));
@@ -210,6 +221,10 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   const same = (a, b) => norm(a) === norm(b) && norm(a) !== '';
   const cap = s => { s = String(s).trim(); return s ? s[0].toUpperCase() + s.slice(1).replace(/ [b-z]$/, m => m.toUpperCase()).replace(/^(\w+) a$/, '$1 A') : s; };
   const label = v => { if (v == null) return null; const s = String(v).replace(/\s+/g, ' ').trim(); return s ? cap(s).slice(0, 160) : null; };
+
+  /* Written text keeps its full length. Names and labels stay short. */
+  const prose = (v, max = 1500) => { if (v == null) return null; const s = String(v).replace(/\s+/g, ' ').trim(); return s ? (s[0].toUpperCase() + s.slice(1)).slice(0, max) : null; };
+  const DOC = ['heading', 'para', 'list'];
 
   const newPage = () => ({ seq: 0, focus: null, blocks: [] });
   const nid = (p, k) => k + (++p.seq);
@@ -255,6 +270,9 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
 
   function build(p, c) {
     const id = nid(p, 'b'), type = c.type;
+    if (type === 'heading') { const t = prose(c.text || c.title, 160); return t && { id, type, level: Math.min(3, Math.max(1, +c.level || 2)), text: t }; }
+    if (type === 'para') { const t = prose(c.text); return t && { id, type, text: t }; }
+    if (type === 'list') { const items = points(p, c, []); return items.length ? { id, type, ordered: !!c.ordered, title: label(c.title), items } : null; }
     if (type === 'notes') { const items = points(p, c, []); return items.length ? { id, type, items } : null; }
     if (type === 'text') { const t = label(c.text); return t && { id, type, text: t }; }
     if (type === 'web') {
@@ -274,6 +292,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       });
       if (!rows.length && !columns.length) return null;
       const b = { id, type, title: label(c.title), columns, rows };
+      if (c.head) b.head = label(c.head); if (c.x) b.x = label(c.x); if (c.y) b.y = label(c.y);
       if (type === 'chart') { b.kind = c.kind === 'line' ? 'line' : 'bar'; b.measure = 0; }
       return b;
     }
@@ -287,7 +306,54 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
     return null;
   }
   /* Key points: short bullets for what matters but has no shape. One list per page. */
-  function points(p, c, have) { const l = c.items || [c.text]; return (Array.isArray(l) ? l : [l]).map(x => label(x && typeof x === 'object' ? x.text || x.label : x)).filter((t, i, a) => t && a.indexOf(t) === i && !have.some(h => same(h.text, t))).slice(0, 12).map(text => ({ id: nid(p, 'p'), text })); }
+  function points(p, c, have) { const l = c.items || [c.text]; return (Array.isArray(l) ? l : [l]).map(x => prose(x && typeof x === 'object' ? x.text || x.label : x, 400)).filter((t, i, a) => t && a.indexOf(t) === i && !have.some(h => same(h.text, t))).slice(0, 20).map(text => ({ id: nid(p, 'p'), text })); }
+
+  /* ---- where a block goes. Headings divide the page into sections. ---- */
+  const content = b => { const n = new Map((b.nodes || []).map((x, i) => [x.id, i])); return JSON.stringify(b, (k, v) => k === 'id' ? undefined : (k === 'from' || k === 'to') && n.has(v) ? n.get(v) : v); };
+  const bare = s => norm(s).replace(/^\d+ (?=\D)/, ''); /* "1. The problem" is the section "The problem" */
+  const headingAt = (p, name) => { const q = bare(name); return p.blocks.findIndex(b => b.type === 'heading' && (b.id === name || bare(b.text) === q)); };
+  /* A section moves as a whole: its heading and everything under it. */
+  function move(p, b, c) {
+    if (b.type !== 'heading' || b.level === 1) return place(p, b, c);
+    const i = p.blocks.indexOf(b), was = p.blocks.map(x => x.id).join(); let end = i + 1; while (end < p.blocks.length && !(p.blocks[end].type === 'heading' && p.blocks[end].level <= b.level)) end++;
+    const rest = p.blocks.splice(i + 1, end - i - 1); if ([c.before, c.after, c.section].some(r => r != null && rest.some(x => x.id === r))) return false;
+    if (c.after != null) { const h = headingAt(p, c.after), a = h >= 0 ? h : -1; if (a >= 0) { let z = a + 1; while (z < p.blocks.length && !(p.blocks[z].type === 'heading' && p.blocks[z].level <= p.blocks[a].level)) z++; c = { after: p.blocks[p.blocks[z - 1] === b ? z - 2 : z - 1].id }; if (c.after === b.id) c = {}; } }
+    place(p, b, c); p.blocks.splice(p.blocks.indexOf(b) + 1, 0, ...rest); return p.blocks.map(x => x.id).join() !== was;
+  }
+  /* The same words changed everywhere on the page, such as a product name. */
+  function replaceText(p, from, to) {
+    from = String(from || '').trim(); to = String(to || '').trim(); if (!from || !to || from === to) return false;
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu'); let hit = false;
+    const go = o => { for (const k in o) { if (k === 'id' || k === 'type' || k === 'from' || k === 'to' || k === 'kind') continue; if (typeof o[k] === 'string') { const v = o[k].replace(re, () => to); if (v !== o[k]) { o[k] = v; hit = true; } } else if (o[k] && typeof o[k] === 'object') go(o[k]); } };
+    p.blocks.forEach(go); return hit;
+  }
+  /* What is wrong with a page as a document, in words. */
+  function lint(p) {
+    const out = [], heads = p.blocks.some(b => b.type === 'heading');
+    p.blocks.forEach((b, i) => {
+      const next = p.blocks[i + 1];
+      if (b.type === 'heading' && b.level > 1 && (!next || (next.type === 'heading' && next.level <= b.level))) out.push(`${b.id}: the heading "${b.text}" has nothing under it`);
+      if (heads && b.type !== 'heading' && b.type !== 'notes' && !p.blocks.slice(0, i).some(x => x.type === 'heading' && x.level > 1) && !(b.type === 'para' && i === 1)) out.push(`${b.id}: this ${b.type} is not under a section heading`);
+      if (b.type === 'flow') b.nodes.forEach((n, k) => {
+        const outs = b.edges.filter(e => e.from === n.id), ins = b.edges.filter(e => e.to === n.id);
+        if (b.nodes.length > 1 && !outs.length && !ins.length) out.push(`${b.id}: the step "${n.label}" is not linked to anything`); else if (k && !ins.length) out.push(`${b.id}: nothing leads to the step "${n.label}"`);
+        if (/\?$/.test(n.label || '') && (outs.length < 2 || outs.some(e => !e.label))) out.push(`${b.id}: the decision "${n.label}" needs a labelled link for each answer`);
+      });
+    });
+    return out;
+  }
+  function place(p, b, c) {
+    const l = p.blocks.filter(x => x !== b), q = { blocks: l }, at = r => { const i = l.findIndex(x => x.id === r); return i >= 0 ? i : headingAt(q, r); }; let i = l.length;
+    if (b.type === 'heading' && b.level === 1) i = 0;
+    else if (c.before != null && at(c.before) >= 0) i = at(c.before);
+    else if (c.after != null && at(c.after) >= 0) i = at(c.after) + 1;
+    else if (c.section != null && headingAt(q, c.section) >= 0) {
+      const h = headingAt(q, c.section), lv = l[h].level === 1 ? 3 : l[h].level; let end = h + 1; while (end < l.length && !(l[end].type === 'heading' && l[end].level <= lv)) end++;
+      /* Text comes first in a section, then its drawings. */
+      i = end; if (b.type === 'para' || b.type === 'list') { i = h + 1; while (i < end && (l[i].type === 'para' || l[i].type === 'list')) i++; }
+    }
+    const was = p.blocks.indexOf(b); l.splice(i, 0, b); p.blocks = l; return was !== i;
+  }
   const cell = v => v == null || String(v).trim() === '' ? null : String(v).trim().slice(0, 80);
 
   function step(p, b, s) {
@@ -300,7 +366,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   function link(p, b, l) {
     const [f, t, w] = Array.isArray(l) ? l : [l && l.from, l && l.to, l && l.label];
     if (f == null || t == null) return false;
-    const pick = x => Number.isInteger(x) ? b.nodes[x - 1] : findStep(b, x) || step(p, b, x);
+    const pick = x => Number.isInteger(x) || (/^\d+$/.test(x) && !findStep(b, x)) ? b.nodes[x - 1] : findStep(b, x) || step(p, b, x);
     const from = pick(f), to = pick(t); if (!from || !to) return false;
     const e = b.edges.find(e => e.from === from.id && e.to === to.id);
     if (e) { if (w != null && e.label !== label(w)) { e.label = label(w); return true; } return false; }
@@ -317,11 +383,13 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   /* ---- update ---- */
   function update(p, b, c) {
     const items = c.items == null ? [] : Array.isArray(c.items) ? c.items : [c.items];
-    if (b.type === 'notes') {
+    if (b.type === 'heading' || b.type === 'para') { const t = prose(c.to || c.text, b.type === 'para' ? 1500 : 160), lv = +c.level; let ch = false; if (t && t !== b.text) { b.text = t; ch = true; } if (b.type === 'heading' && lv >= 1 && lv <= 3 && lv !== b.level) { b.level = lv; ch = true; } return ch; }
+    if (b.type === 'list' && c.do === 'title') { const t = label(c.to || c.text); if (t === b.title) return false; b.title = t; return true; }
+    if (b.type === 'notes' || b.type === 'list') {
       const at = c.item === 'last' ? b.items.length - 1 : Number.isInteger(c.index) ? c.index - 1 : c.item || c.from ? b.items.findIndex(i => same(i.text, c.item || c.from) || norm(i.text).includes(norm(c.item || c.from))) : -1;
       if (c.do === 'add' || c.do === 'fill') { const n = points(p, c, b.items); if (!n.length || b.items.length >= 40) return false; b.items.push(...n); return true; }
       if (c.do === 'remove') { if (at < 0 || !b.items[at]) return false; b.items.splice(at, 1); return true; }
-      const t = label(c.to || c.text); if (at < 0 || !b.items[at] || !t || b.items[at].text === t) return false; b.items[at].text = t; return true;
+      const t = prose(c.to || c.text, 400); if (at < 0 || !b.items[at] || !t || b.items[at].text === t) return false; b.items[at].text = t; return true;
     }
     if (b.type === 'text') {
       const t = label(c.text || c.to); if (!t || t === b.text) return false; b.text = t; return true;
@@ -382,6 +450,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
     }
 
     if (b.type === 'table' || b.type === 'chart') {
+      if (c.do === 'axis') { let ch = false; ['x', 'y'].forEach(k => { const t = label(c[k]); if (t && t !== b[k]) { b[k] = t; ch = true; } }); return ch; }
       if (c.do === 'set') {
         const v = cell(c.value); if (v == null || c.row == null) return false;
         let k = c.column == null ? (b.columns.length === 1 ? 0 : -1) : colIndex(b, c.column);
@@ -432,6 +501,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
     let to = c.to === 'flowchart' ? 'flow' : c.to, kind = c.kind === 'line' ? 'line' : c.kind === 'bar' ? 'bar' : null;
     if (!TYPES.includes(to)) return false;
     if (to === b.type) {
+      if (to === 'list' && c.ordered != null && !!c.ordered !== b.ordered) { b.ordered = !!c.ordered; return true; }
       if (to === 'chart') { const k = c.column ? colIndex(b, c.column) : -1; let ch = false; if (k >= 0 && k !== b.measure) { b.measure = k; ch = true; } if (kind && kind !== b.kind) { b.kind = kind; ch = true; } return ch; }
       return false;
     }
@@ -453,6 +523,9 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
 
     const tree = toTree(b);
     let d = null;
+    if (to === 'list') d = { type: 'list', ordered: !!c.ordered, title: b.type === 'notes' ? null : tree.label, items: tree.children.filter(k => k.label).map(k => ({ id: nid(p, 'p'), text: outline(k) })) };
+    if (to === 'para') d = { type: 'para', text: outline(tree) };
+    if (to === 'heading') return false;
     if (to === 'text') d = { type: 'text', text: outline(tree) };
     if (to === 'web') d = { type: 'web', noun: null, root: number(p, tree) };
     if (to === 'cards') d = { type: 'cards', title: tree.label, noun: null, items: tree.children.map(k => ({ id: nid(p, 'i'), label: k.label, detail: k.children.length ? k.children.map(outline).join(', ') : null })) };
@@ -477,7 +550,8 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   function toTree(b) {
     const leaf = l => ({ label: l, children: [] });
     if (b.type === 'web') { const f = n => ({ label: n.label, children: [...(n.note ? [leaf(n.note)] : []), ...n.children.map(f)] }); return f(b.root); }
-    if (b.type === 'text') return { label: null, children: [leaf(b.text)] };
+    if (b.type === 'list') return { label: b.title || null, children: b.items.map(i => leaf(i.text)) };
+    if (b.type === 'text' || b.type === 'para' || b.type === 'heading') return { label: null, children: [leaf(b.text)] };
     if (b.type === 'notes') return { label: 'Key points', children: b.items.map(i => leaf(i.text)) };
     if (b.type === 'cards') return { label: b.title, children: b.items.map(i => ({ label: i.label, children: i.detail ? [leaf(i.detail)] : [] })) };
     if (b.type === 'flow') return { label: b.title || null, children: b.nodes.map(n => leaf(n.label)) };
@@ -511,10 +585,14 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   /* "twenty five" is heard as 20 and 5. */
   const comboNumber = (n, set) => { const x = +n; if (!Number.isInteger(x) || x < 21 || x > 999) return false; const t = Math.floor(x % 100 / 10) * 10, o = x % 10, h = Math.floor(x / 100); return (!h || (set.has(String(h)) && set.has('100'))) && (!t || set.has(String(t))) && (!o || set.has(String(o))); };
   const check = (v, set) => spoken(v, set) ? v : null;
-  function ground(c, set) {
+  function ground(c, set, loose) {
     c = clone(c); let bad = false;
+    /* Written instructions describe a flow in full sentences, so a step may add a small word of its own, never a number. */
+    const near = v => { if (spoken(v, set)) return v; if (!loose || v == null) return null; const w = toks(v).filter(x => !SMALL.has(x)); return w.filter(x => /\d/.test(x)).every(x => spoken(x, set)) && w.filter(x => spoken(x, set)).length * 2 >= w.length ? v : null; };
     const tree = x => x == null ? null : typeof x === 'object' ? { label: check(x.label, set), detail: check(x.detail, set), children: (x.children || []).map(tree) } : check(x, set);
-    if (c.op === 'add_block') {
+    if (c.op === 'add_block' || c.op === 'replace_block') {
+      if (DOC.includes(c.type)) { if (c.title) c.title = check(c.title, set); if (c.type === 'list') { c.items = (c.items || []).map(x => x && typeof x === 'object' ? x.text || x.label : x).filter(x => x && spoken(x, set)); return c.items.length ? c : null; } return c.text && spoken(c.text, set) ? c : null; }
+      ['head', 'x', 'y'].forEach(k => { if (c[k]) c[k] = check(c[k], set); });
       if (c.type === 'text' && !spoken(c.text, set)) return null;
       if (c.type === 'notes') { c.items = (c.items || [c.text]).filter(x => x && typeof x === 'string' && spoken(x, set)); return c.items.length ? c : null; }
       if (c.root !== undefined) c.root = tree(c.root);
@@ -523,16 +601,22 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       if (c.items) c.items = c.items.map(i => i && typeof i === 'object' ? { label: check(i.label, set), detail: check(i.detail, set) } : check(i, set));
       if (c.columns) c.columns = c.columns.map(x => check(x, set));
       if (c.rows) c.rows = c.rows.map(r => { const a = Array.isArray(r) ? r : [r.label, ...(r.cells || r.values || [])]; return a.map(x => check(x, set)); });
-      if (c.steps) { const n = c.steps.length; c.steps = c.steps.map(s => check(s && typeof s === 'object' ? s.label : s, set)); if (c.steps.some(s => s == null)) { c.links = (c.links || []).filter(l => { const [f, t] = Array.isArray(l) ? l : [l.from, l.to]; return ![f, t].some(x => Number.isInteger(x) || x == null || !spoken(x, set)); }); c.steps = c.steps.filter(Boolean); } if (n && !c.steps.length) return null; }
+      if (c.steps) { const n = c.steps.length; c.steps = c.steps.map(s => near(s && typeof s === 'object' ? s.label : s)); if (c.steps.some(s => s == null)) { if (Array.isArray(c.links)) c.links = relink(c.steps, c.links); c.steps = c.steps.filter(Boolean); } if (n && !c.steps.length) return null; }
       if (c.links) c.links = links(c.links);
       return c;
     }
-    function links(ls) { return ls.map(l => Array.isArray(l) ? { from: l[0], to: l[1], label: l[2] } : l).filter(l => l && [l.from, l.to].every(x => Number.isInteger(x) || spoken(x, set))).map(l => ({ ...l, label: check(l.label, set) })); }
+    /* A step that was not said is left out. The steps around it stay linked. */
+    function relink(steps, ls) {
+      const at = x => Number.isInteger(x) ? x : /^\d+$/.test(x) ? +x : x; let l = ls.map(x => Array.isArray(x) ? { from: x[0], to: x[1], label: x[2] } : { ...x }).map(x => ({ ...x, from: at(x.from), to: at(x.to) }));
+      steps.forEach((s, i) => { if (s != null) return; const n = i + 1, ins = l.filter(x => x.to === n && x.from !== n), outs = l.filter(x => x.from === n && x.to !== n); l = l.filter(x => x.from !== n && x.to !== n); ins.forEach(a => outs.forEach(b => l.push({ from: a.from, to: b.to, label: a.label || b.label }))); });
+      const now = steps.map((s, i) => s == null ? null : steps.slice(0, i + 1).filter(x => x != null).length); return l.map(x => ({ ...x, from: Number.isInteger(x.from) ? now[x.from - 1] : x.from, to: Number.isInteger(x.to) ? now[x.to - 1] : x.to }));
+    }
+    function links(ls) { return ls.map(l => Array.isArray(l) ? { from: l[0], to: l[1], label: l[2] } : l).filter(l => l && [l.from, l.to].every(x => Number.isInteger(x) || (x != null && near(x)))).map(l => ({ ...l, label: near(l.label) })); }
     if (c.op === 'update_block') {
-      ['to', 'text', 'value', 'row', 'column'].forEach(k => { if (c[k] != null && !spoken(c[k], set)) bad = true; });
+      ['to', 'text', 'value', 'row', 'column', 'x', 'y'].forEach(k => { if (c[k] != null && !spoken(c[k], set)) bad = true; });
       if (bad) return null;
       if (c.items) { c.items = (Array.isArray(c.items) ? c.items : [c.items]).map(x => tree(x)); if (c.do !== 'add' || c.items.length) c.items = c.items.filter((x, i, a) => x !== null || a.every(y => y === null)); }
-      if (c.steps) c.steps = c.steps.filter(s => spoken(s && s.label || s, set));
+      if (c.steps) c.steps = c.steps.filter(s => near(s && s.label || s));
       if (c.links) c.links = links(c.links);
       if (c.label) c.label = check(c.label, set);
     }
@@ -544,13 +628,21 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
     let p = clone(page); const done = [], set = opts.heard ? heardSet(opts.heard, page) : null;
     for (let c of cmds || []) {
       if (!c || typeof c !== 'object' || c.op === 'no_change' || c.op === 'undo') continue;
-      if (set) { c = ground(c, set); if (!c) continue; }
+      if (set) { c = ground(c, set, opts.written); if (!c) continue; }
       const safe = clone(p); let ok = false, id = null, point = false;
       if (c.op === 'add_block' && (c.type === 'text' || c.type === 'notes')) { const n = p.blocks.find(b => b.type === 'notes'); c = n ? { op: 'update_block', id: n.id, do: 'add', items: c.items || [c.text] } : { op: 'add_block', type: 'notes', items: c.items || [c.text] }; }
       try {
-        if (c.op === 'add_block' && TYPES.includes(c.type === 'flowchart' ? 'flow' : c.type) && p.blocks.length < 40) {
-          const b = build(p, { ...c, type: c.type === 'flowchart' ? 'flow' : c.type });
-          if (b) { p.blocks.push(b); ok = true; id = b.id; }
+        if (c.op === 'add_block' && TYPES.includes(c.type === 'flowchart' ? 'flow' : c.type) && p.blocks.length < 80) {
+          const h1 = c.type === 'heading' && +c.level === 1 && p.blocks.find(x => x.type === 'heading' && x.level === 1), dup = c.type === 'heading' && !h1 && headingAt(p, c.text) >= 0;
+          let b = h1 || dup ? null : build(p, { ...c, type: c.type === 'flowchart' ? 'flow' : c.type });
+          if (h1) { ok = update(p, h1, { text: c.text }); id = h1.id; }
+          /* The same text or drawing twice is one block, moved to where it was asked for. */
+          const twin = b && b.type !== 'heading' && b.type !== 'web' && p.blocks.find(x => x.type === b.type && content(x) === content(b)); if (twin) { ok = (c.before != null || c.after != null || c.section != null) && place(p, twin, c); id = twin.id; b = null; }
+          if (b) { p.blocks.push(b); place(p, b, c); ok = true; id = b.id; }
+        } else if (c.op === 'replace_block') {
+          const i = p.blocks.findIndex(x => x.id === c.id), b = i >= 0 && build(p, { ...c, type: c.type === 'flowchart' ? 'flow' : c.type || p.blocks[i].type }); if (b) { b.id = c.id; p.blocks[i] = b; ok = true; id = b.id; }
+        } else if (c.op === 'move_block') { const b = p.blocks.find(x => x.id === c.id); if (b && (c.before != null || c.after != null || c.section != null)) { ok = move(p, b, c); id = b.id; }
+        } else if (c.op === 'replace_text') { if (!set || spoken(c.to, set)) { ok = replaceText(p, c.from, c.to); id = p.focus; }
         } else if (c.op === 'update_block') {
           let b = getBlock(p, c.id); const ref = c.under || c.item || (c.do === 'rename' && c.from), has = x => x.type === 'web' ? !!resolve(x, ref) : names(x).some(n => same(n, ref)) || (x.columns || []).some(k => same(k.label, ref));
           /* The item may sit in another block than the one named. */
@@ -562,7 +654,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
         else if (c.op === 'delete_block') { const b = getBlock(p, c.id); if (b) { p.blocks = p.blocks.filter(x => x !== b); ok = true; const l = p.blocks[p.blocks.length - 1]; id = l ? l.id : null; } }
       } catch (e) { ok = false; }
       /* A key point leaves the drawing being discussed in focus, so "make that a table" still means the drawing. */
-      if (ok) { const n = p.blocks.find(b => b.id === id); point = !!n && n.type === 'notes' && c.op !== 'delete_block'; p.point = point && c.do !== 'remove' ? n.items[n.items.length - 1].id : null; if (!point || !p.blocks.some(b => b.id === p.focus)) p.focus = id; if (n && !n.items?.length && point) p.blocks = p.blocks.filter(b => b !== n); done.push(c); } else p = safe;
+      if (ok) { const n = p.blocks.find(b => b.id === id); point = !!n && n.type === 'notes' && c.op !== 'delete_block'; p.point = point && c.do !== 'remove' ? n.items[n.items.length - 1].id : null; if (!(point || (n && n.type === 'heading')) || !p.blocks.some(b => b.id === p.focus)) p.focus = id; if (!point) p.at = id; if (n && !n.items?.length && (point || n.type === 'list')) p.blocks = p.blocks.filter(b => b !== n); done.push(c); } else p = safe;
     }
     return { page: done.length ? p : page, done };
   }
@@ -584,12 +676,14 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       redo() { const n = future.pop(); if (!n) return false; past.push({ page, tag: null, at: 0 }); page = n; return true; },
       /* Take back everything the phrase `tag` drew, if it is still the latest change. */
       rewind(tag) { let hit = false; while (past.length && past[past.length - 1].tag === tag) { page = past.pop().page; hit = true; } return hit; },
-      clear() { if (!page.blocks.length) return false; past.push({ page, tag: null, at: 0 }); page = { ...newPage(), seq: page.seq }; future = []; return true; }
+      /* A new page has a history of its own, so undo never brings an earlier page onto a shared screen. */
+      clear() { past = []; future = []; if (!page.blocks.length) return false; page = { ...newPage(), seq: page.seq }; return true; },
+      open(p) { page = p; past = []; future = []; }
     };
     return s;
   };
 
-  Object.assign(C, { newPage, apply, norm, same, cap, label, clone, walk, names, allNames, findNode, resolve, findStep, getBlock, colIndex, rowOf, spoken, heardSet, ground, WORDNUM, TYPES });
+  Object.assign(C, { DOC, lint, newPage, apply, norm, same, cap, label, clone, walk, names, allNames, findNode, resolve, findStep, getBlock, colIndex, rowOf, spoken, heardSet, ground, WORDNUM, TYPES });
 })(globalThis);
 
 /* Clack rules: clear phrases become commands instantly, with no AI.
@@ -659,7 +753,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   const latest = (page, types, test = () => true) => { const f = page.blocks.find(b => b.id === page.focus); if (f && types.includes(f.type) && test(f)) return f; return [...page.blocks].reverse().find(b => types.includes(b.type) && test(b)) || null; };
   const holding = (page, name, types = C.TYPES) => latest(page, types, b => C.names(b).some(n => same(n, name)));
   const inWeb = (page, name) => { const q = String(name || '').replace(/[,.]+$/, '').trim(); if (!q) return null; for (const b of [...page.blocks].reverse()) if (b.type === 'web') { const h = C.resolve(b, q); if (h && h.n.label) return { b, name: h.n.label }; } return null; };
-  const TYPEWORD = { table: 'table', web: 'web', tree: 'web', 'org chart': 'web', hierarchy: 'web', cards: 'cards', card: 'cards', chart: 'chart', graph: 'chart', 'bar chart': 'chart', 'bar graph': 'chart', 'line chart': 'chart', 'line graph': 'chart', flowchart: 'flow', 'flow chart': 'flow', flow: 'flow', process: 'flow', text: 'text', 'plain text': 'text', bullets: 'notes', 'bullet points': 'notes', 'key points': 'notes' };
+  const TYPEWORD = { table: 'table', web: 'web', tree: 'web', 'org chart': 'web', hierarchy: 'web', cards: 'cards', card: 'cards', chart: 'chart', graph: 'chart', 'bar chart': 'chart', 'bar graph': 'chart', 'line chart': 'chart', 'line graph': 'chart', flowchart: 'flow', 'flow chart': 'flow', flow: 'flow', process: 'flow', text: 'text', 'plain text': 'text', list: 'list', 'bulleted list': 'list', 'bullet list': 'list', 'numbered list': 'list', paragraph: 'para', bullets: 'notes', 'bullet points': 'notes', 'key points': 'notes' };
   const TW = Object.keys(TYPEWORD).sort((a, b) => b.length - a.length).join('|');
   const singular = s => s.replace(/ies$/i, 'y').replace(/(ch|sh|x|ss)es$/i, '$1').replace(/([^s])s$/i, '$1');
   const nounEq = (a, b) => a && b && singular(norm(a)) === singular(norm(b));
@@ -676,6 +770,9 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
     if (/^(?:please )?(?:undo(?: that| this| it| the last one)?|scratch that|take that back)(?:,? please)?$/i.test(s)) return ctx.canUndo ? 'undo' : [];
 
     if ((m = s.match(/^(?:(?:(?:one|an|another|the|a|my) )?(?:very |really |most )?(?:important|key|main|critical|crucial) (?:thing|point|note|pointer|takeaway)(?: here| to (?:note|remember|know))?(?:(?: is|:|,)(?: that)?)|(?:please )?(?:remember|keep in mind|bear in mind|don't forget|note) that|note(?: down)?[:,]|note down|important(?:ly)?[:,]|(?:one|the) thing to (?:note|remember|keep in mind) is(?: that)?|(?:add|put|make)(?: this| that| it)?(?: down)?(?: as)? (?:a |an |another )?(?:bullet|bullet point|key point|point|note|pointer)(?: that| saying|:|,)?|write (?:down|that)(?: that)?) (?!to )(.{6,})$/i))) return [{ op: 'add_block', type: 'notes', items: [m[1].replace(/^(?:that|is) /i, '')] }];
+    /* Title and sections of a document */
+    if ((m = s.match(/^(?:please )?(?:(?:the |our )?(?:(?:page|document|doc|main) )?(?:title|main heading) (?:is|should be|will be)|(?:call|name|title) (?:this|the) (?:page|document|doc)|(?:this|the) (?:page|document|doc) is called|add (?:a |the )?(?:page |document |main )?title(?: called| that says)?)[ ,:]+(.+)$/i)) && m[1].split(' ').length <= 12) return [{ op: 'add_block', type: 'heading', level: 1, text: m[1] }];
+    if ((m = s.match(/^(?:please )?(?:(?:add|make|create|start|put)(?: in)? (?:a |an |the )?(?:new |another |next )?(sub-?)?(?:section|heading)|(?:the )?(?:next|new) (sub-?)?(?:section|heading)(?: is)?)(?: called| named| titled| that says| for| on| about)?[ ,:]+(.+)$/i)) && m[3].split(' ').length <= 8 && !/^(?:here|there|to|in|that|this)\b/i.test(m[3])) return page.blocks.some(b => b.type === 'heading' && same(b.text, m[3])) ? [] : [{ op: 'add_block', type: 'heading', level: m[1] || m[2] ? 3 : 2, text: m[3] }];
     if (/^(?:please )?(?:remove|delete|drop) the last (?:bullet|bullet point|point|key point|note|pointer)$/i.test(s)) { const n = page.blocks.find(b => b.type === 'notes'); return n ? [{ op: 'update_block', id: n.id, do: 'remove', item: 'last' }] : []; }
 
     /* Convert */
@@ -691,7 +788,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       }
       if (!b) return null;
       if (to === 'chart' && !['table', 'chart'].includes(b.type)) { b = latest(page, ['table', 'chart']); if (!b) return []; }
-      return [{ op: 'convert_block', id: b.id, to, kind, column }];
+      return [{ op: 'convert_block', id: b.id, to, kind, column, ...(to === 'list' ? { ordered: /^numbered/i.test(m[2]) } : {}) }];
     }
 
     /* Delete, rename, move */
@@ -744,6 +841,8 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       const kids = b && (b.type === 'web' ? holder(b).children : b.items), i = b && { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, last: kids.length, other: kids.findIndex(k => k.label == null) + 1 }[m[1].toLowerCase()];
       if (b && items && items.length === 1 && kids[i - 1] && kids[i - 1].label == null && (m[3] || (m[2] && nounEq(b.noun, m[2].trim())))) return [{ op: 'update_block', id: b.id, do: 'fill', index: i, items }];
     }
+
+    const ch = series(s, page, ctx); if (ch) return ch;
 
     /* Numbers about each item: "A has 12 people, B has 8 and C has 5" */
     const t = attrs(s, page); if (t) return t;
@@ -816,6 +915,43 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   }
   const holder = b => { let hit = b.root; C.walk(b.root, n => { if (hit === b.root && n.children.some(c => c.label == null)) hit = n; }); return hit; };
 
+  /* "Adoption was 30 in week 1, 45 in week 2 and 65 in week 3" · "Week 1 is 30, week 2 is 45". Draws from the second value on, while the rest is still being said. */
+  const NW = Object.keys(WORDNUM).join('|'), VAL = `(?:₹|\\$|€|£)? ?(?:\\d+(?:,\\d+)*(?:\\.\\d+)?|(?:${NW})(?:[ -](?:${NW}))*)(?: ?%| percent| million| billion| thousand| lakhs?| crores?|k\\b)?`;
+  const MONTH = 'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?', SPAN = 'week|month|quarter|day|sprint|phase|year';
+  const TIME = `(?:(?:${SPAN}) (?:number )?(?:\\d{1,2}|(?:${NW}))\\b|q ?[1-4]\\b|(?:${MONTH})\\b|(?:19|20)\\d\\d\\b)`;
+  const TOKEN = new RegExp(`(?<![\\w.])(?:(${TIME})|(${VAL})(?![\\w]))`, 'gi');
+  const GLUE = /^(?:[\s,:=–-]|\b(?:in|on|by|for|during|at|to|from|then|and|was|is|were|are|has|had|have|it|its|it's|we|went|goes|go|rose|rises|grew|grows|dropped|drops|fell|falls|increased|decreased|jumped|climbed|moved|up|down|about|around|roughly|reached|reaches|hit|hits|got|the|of|with|finally|next|after|that|so|only|just)\b)*$/i;
+  const value = raw => { const t = raw.trim(), m = t.match(/^(₹|\$|€|£)? ?(.+?)( ?%| percent| million| billion| thousand| lakhs?| crores?|k)?$/i), w = m[2].toLowerCase().split(/[ -]/); if (/\d/.test(m[2])) return (m[1] || '') + m[2] + (m[3] || '').replace(/ ?percent/i, '%'); let n = 0; w.forEach(x => { n = x === 'hundred' ? (n || 1) * 100 : n + WORDNUM[x]; }); return (m[1] || '') + n + (m[3] || '').replace(/ ?percent/i, '%'); };
+  const when = raw => { const w = raw.trim().replace(/number /i, '').split(' '); if (/^q/i.test(raw)) return raw.replace(/ /, '').toUpperCase(); if (w[1] && w[1].toLowerCase() in WORDNUM) w[1] = WORDNUM[w[1].toLowerCase()]; return cap(w.join(' ').toLowerCase()); };
+  function series(s0, page, ctx) {
+    let kind = null, asked = false, m; let s = s0.replace(/^(?:please |can you |let's |let me )*(?:draw|show|make|create|add|plot|put)(?: me| us)? (?:a |an |the )?(?:(line|bar) )?(?:chart|graph)(?: (?:of|for|with|showing|where|that shows))?[ ,:]*/i, (x, k) => { asked = true; kind = k ? k.toLowerCase() : null; return ''; });
+    const got = [...s.matchAll(TOKEN)].map(x => ({ t: x[1], v: x[2], i: x.index, end: x.index + x[0].length })); if (!got.length) return null;
+    if (got.some(g => g.t)) {
+      if (ctx.live && got.length % 2) { const g = got.pop(); s = s.slice(0, g.i); }
+      if (got.length < 2 || got.length % 2) return null;
+      const lead = !!got[0].t, rows = []; let noun = null;
+      for (let i = 0; i < got.length; i++) {
+        if (!!got[i].t !== (i % 2 ? !lead : lead)) return null;
+        let gap = s.slice(got[i].end, i + 1 < got.length ? got[i + 1].i : s.length);
+        if (got[i].v) gap = gap.replace(/^ ([a-z]+)\b/i, (x, w) => { if (!MEASURE.test(w) && !/[^s]s$/i.test(w) || /^(?:was|is|has|its|as)$/i.test(w)) return x; noun = noun || w; return ''; });
+        if (i === got.length - 1 && ctx.live) gap = gap.replace(new RegExp(`(?:${SPAN}|q)\\s*$`, 'i'), '');
+        if (!GLUE.test(gap)) return null;
+        if (i % 2) rows.push(lead ? [when(got[i - 1].t), value(got[i].v)] : [when(got[i].t), value(got[i - 1].v)]);
+      }
+      let subj = s.slice(0, got[0].i).replace(/[\s,:]+$/, ''), prev; do { prev = subj; subj = subj.replace(/(?:^|[\s,:]+)(?:in|on|by|for|during|at|to|from|was|is|were|are|has|had|have|went|goes|rose|grew|dropped|fell|increased|decreased|jumped|climbed|moved|started|starts|starting|about|around|up|down|we|it|they|and|then|with|of|as|follows|like|over time)$/i, ''); } while (subj !== prev);
+      subj = subj.replace(/^(?:the|our|a|an|so|for|in|we have|there is|there's|we|it|they)(?: |$)/i, '').trim();
+      if (subj.split(' ').length > 5 || /\b(?:if|because|when|not|but|which|who|that)\b|\d/i.test(subj)) return null;
+      const b = latest(page, ['chart', 'table'], x => rows.some(r => C.rowOf(x, r[0]))) || latest(page, ['chart'], x => x.id === page.focus && x.rows.some(r => new RegExp(`^${TIME}$`, 'i').test(r.label || '')));
+      if (b && (!subj || same(subj, b.title) || b.columns.some(c => same(c.label, subj))) && b.columns.length === 1) return rows.map(r => ({ op: 'update_block', id: b.id, do: 'set', row: r[0], column: b.columns[0].label, value: r[1] }));
+      if (rows.length < 2 || new Set(rows.map(r => r[0])).size < rows.length) return null;
+      return [{ op: 'add_block', type: 'chart', kind: kind || 'line', title: subj || null, columns: [noun ? cap(noun) : subj || null], rows }];
+    }
+    /* "Draw a bar chart of sales 20, support 12 and design 6" */
+    if (!asked) return null; if (ctx.live) s = s.replace(/(?:,| and)\s*[^,\d]*$/i, '');
+    const rows = s.split(/\s*,\s*(?:and )?|\s+and\s+/i).filter(Boolean).map(x => x.match(new RegExp(`^(?:the )?([a-z][\\w &/-]*?)(?: is| has| at| was| with| had|:)? (${VAL})(?: [a-z]+)?$`, 'i')));
+    return rows.length > 1 && rows.every(r => r && r[1].split(' ').length < 5) ? [{ op: 'add_block', type: 'chart', kind: kind || 'bar', title: null, columns: [null], rows: rows.map(r => [cap(r[1]), value(r[2])]) }] : null;
+  }
+
   function attrs(s, page) {
     if (!/\b(?:has|have|had|gets?|at|with|is|are|to|make|set|change)\b/i.test(s)) return null;
     let t = s.replace(/^(?:make|set|change) (.+?) (?:to |at )?(?=\d|(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b)/i, '$1 has ');
@@ -828,7 +964,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       const m = p.match(new RegExp(`^(.+?) (?:actually |now |also |only |just )?(?:has|have|had|gets?|is at|are at|is|are)(?: got)?(?: about| around| roughly| actually| now| only| just)? (?:(₹|\\$|€|£|rs\\.? ?))?(${NUM}(?:[ -](?:${Object.keys(WORDNUM).slice(1, 10).join('|')}))?)(\\s?%| percent| million| billion| thousand| lakhs?| crores?|k|m)?(?: (?:of )?([a-z][\\w-]*(?: [a-z][\\w-]*)?))?(?: now| instead)?$`, 'i'));
       const short = !m && got.length && p.match(new RegExp(`^(.+?) (${NUM})$`, 'i'));
       if (!m && !short) return null;
-      const who = (m || short)[1], k = known(page, who) || (got.length || parts.length > 1 ? (who.split(' ').length <= 3 && !/^(?:it|they|we|i|you|there|he|she|this|that|these|those)$|^(?:not|no|instead|rather|except|sorry|never|maybe|about|around|almost|nearly|over|under|only|just|total|some|others?)\b/i.test(who) ? cap(who.replace(/^the /i, '')) : null) : null);
+      const who = (m || short)[1], k = known(page, who) || (got.length || parts.length > 1 ? (who.split(' ').length <= 3 && !/^(?:it|they|we|i|you|there|he|she|this|that|these|those)$|^(?:in|on|by|for|during|not|no|instead|rather|except|sorry|never|maybe|about|around|almost|nearly|over|under|only|just|total|some|others?)\b/i.test(who) ? cap(who.replace(/^the /i, '')) : null) : null);
       if (!k) return null;
       const raw = (m || short)[m ? 3 : 2], split = raw.split(/[ -]/); let v = split.length > 1 && split.every(w => w.toLowerCase() in WORDNUM) ? split.reduce((a, w) => a + toNum(w), 0) : toNum(raw);
       if (Number.isNaN(v)) return null;
@@ -894,7 +1030,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
     const ss = sentences(text), cmds = []; let p = page, undo = false, i = 0, topic = ctx.topic || null;
     for (; i < ss.length; i++) {
       if (smalltalk(ss[i])) continue;
-      const c1 = { canUndo: ctx.canUndo && !cmds.length, topic }; const r = one(ss[i], p, c1);
+      const c1 = { canUndo: ctx.canUndo && !cmds.length, topic, live: ctx.live && i === ss.length - 1 }; const r = one(ss[i], p, c1);
       if (r === null) break;
       if (r === 'undo') { if (cmds.length) break; undo = true; i++; break; }
       topic = c1.topic; if (!r.length) continue;
@@ -912,10 +1048,10 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
    Clear phrases are drawn while the words are still settling; the rest goes to Claude in one batch at a time. */
 (function (G) {
   const C = G.Clack;
-  C.WAIT = { rules: 220, ai: 700, batch: 150, live: 700, late: 900, hold: 5000, undo: 30000, giveUp: 25000 };
+  C.WAIT = { rules: 220, ai: 700, batch: 150, live: 300, late: 900, hold: 5000, undo: 30000, giveUp: 25000, giveUpBig: 180000, long: 18 };
 
   C.Session = function ({ store, ask, now = () => performance.now(), onChange = () => {}, onLog = () => {}, onAI = () => {} }) {
-    let n = 0, u = fresh(), held = '', ruleT, aiT, batchT, holdT, queue = [], busy = null, offUntil = 0, off = null, heard = '', recent = [], topic = null, topicAt = 0, lastChange = -1e9, stepAt = 0, stale = false;
+    let n = 0, u = fresh(), held = '', ruleT, aiT, batchT, holdT, queue = [], busy = null, offUntil = 0, off = null, heard = '', recent = [], topic = null, topicAt = 0, lastChange = -1e9, stepAt = 0, stale = false, pv = null;
     function fresh() { return { tag: 'u' + (++n), text: '', frozen: 0, ran: null, at: 0 }; }
     const words = s => s.trim().split(/\s+/).filter(Boolean);
     const log = (said, by, ms, did) => onLog({ said, by, ms: ms == null ? null : Math.round(ms), did });
@@ -936,12 +1072,20 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       step(true, true);
     }
 
-    function step(final, toAI, force) {
+    /* While Claude writes a block, the finished part of it is already on the page. It is not in the history until it is complete. */
+    function drop() { if (!pv || !pv.on) return false; pv.on = false; return store.rewind(pv.tag); }
+    function show(c) {
+      if (!pv || !c || c.op !== 'add_block' || !c.type) return false; const key = JSON.stringify(c); if (pv.on && pv.key === key) return false;
+      drop(); pv.cmd = c; pv.key = key; pv.on = store.run([c], { tag: pv.tag, at: now(), heard: pv.heard(), written: pv.big }).length > 0; return pv.on;
+    }
+    function step(final, toAI, force) { const c = drop() && pv.cmd; work(final, toAI, force); if (c && pv) { pv.key = null; if (show(c)) onChange(); } }
+    function work(final, toAI, force) {
       stepAt = now();
       const w = words(u.text), full = (held + ' ' + w.slice(u.frozen).join(' ')).trim();
       if (!full) { if (final) end(); return; }
       if (!force && C.unfinished(full)) {
         if (final) { held = full; clearTimeout(holdT); holdT = setTimeout(expire, C.WAIT.hold); u = fresh(); }
+        else stepAt = Math.min(stepAt, now() - C.WAIT.live + C.WAIT.rules); /* cut mid-thought: look again at the next word */
         return;
       }
       clearTimeout(holdT);
@@ -949,7 +1093,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       if (!r) {
         const before = JSON.stringify(store.page), took = store.rewind(u.tag);
         const t = now(), canUndo = store.canUndo && t - lastChange < C.WAIT.undo;
-        const x = C.rules(full, store.page, { canUndo, topic: t - topicAt < 60000 ? topic : null }); if (x.topic) { topic = x.topic; topicAt = t; }
+        const x = C.rules(full, store.page, { canUndo, live: !final, topic: t - topicAt < 60000 ? topic : null }); if (x.topic) { topic = x.topic; topicAt = t; }
         /* Taking something away waits for a real pause: "undo" may be about to become "undo that". */
         if (!final && !toAI && (x.undo || x.cmds.some(c => c.op === 'delete_block' || c.do === 'remove'))) { u.ran = null; if (JSON.stringify(store.page) !== before) stale = true; return; }
         r = u.ran = { key, rest: x.rest, quiet: x.quiet, undo: x.undo, drew: x.cmds.length };
@@ -957,7 +1101,9 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
         if (x.cmds.length) store.run(x.cmds, { tag: u.tag, at: t });
         if (JSON.stringify(store.page) !== before) { if (x.cmds.length) lastChange = t; /* A phrase that outgrew its drawing keeps it on screen until Claude has redrawn it. */ if (x.cmds.length || !x.rest) { stale = false; onChange(); } else stale = true; if (x.cmds.length) log(full, 'rules', now() - u.at, x.cmds.map(brief).join(', ')); }
       }
-      if (toAI && r.rest) { enqueue(r.rest, u.at); if (r.drew) recent.push(full); u.frozen = w.length; held = ''; u.ran = null; u.tag = 'u' + (++n); }
+      /* Someone who talks without a pause does not have to stop before Claude starts drawing. */
+      const long = !toAI && r.rest && words(r.rest).length >= C.WAIT.long; if (long) toAI = true;
+      if (toAI && r.rest) { enqueue(r.rest, u.at); if (r.drew) recent.push(full); u.frozen = w.length; held = ''; u.ran = null; u.tag = 'u' + (++n); if (long) { clearTimeout(batchT); batchT = null; flush(); } }
       else if (final) { if (r.quiet) log(full, 'ignored', null, 'no change'); recent.push(full); }
       if (final) end();
       recent = recent.slice(-4);
@@ -972,36 +1118,44 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
     const fresher = () => { if (stale) { stale = false; onChange(); } };
     async function flush() {
       if (busy || !queue.length) return;
-      const batch = queue; queue = []; const text = batch.map(b => b.text).join('. '), at = batch[batch.length - 1].at;
+      const n0 = queue[0].big ? 1 : queue.findIndex(q => q.big), batch = n0 < 0 ? queue : queue.slice(0, n0), big = !!batch[0].big; queue = n0 < 0 ? [] : queue.slice(n0); const text = batch.map(b => b.text).join('. '), at = batch[batch.length - 1].at;
       if (!ask || off || now() < offUntil) { log(text, 'skipped', null, 'Claude is not available'); fresher(); return; }
-      const ctl = new AbortController(), tag = 'ai' + (++n), read = C.reader(), did = [], lost = []; let first = null;
-      busy = ctl; onAI('busy'); const giveUp = setTimeout(() => ctl.abort(), C.WAIT.giveUp), t0 = now();
-      const take = cmds => {
+      const say = big ? (batch[0].check ? 'Checked: ' : 'Instructions: ') + text.replace(/\s+/g, ' ').slice(0, 120) : text, ctl = new AbortController(), tag = batch[0].tag || 'ai' + (++n), check = batch[0].check, read = C.reader(), did = [], lost = [], missed = []; let whole = false; let first = null;
+      const all = () => heard + ' ' + u.text + ' ' + text; pv = { tag: 'pv' + (++n), big, on: false, heard: all };
+      busy = ctl; onAI('busy'); const giveUp = setTimeout(() => ctl.abort(), big ? C.WAIT.giveUpBig : C.WAIT.giveUp), t0 = now();
+      const take = (cmds, half) => {
+        if (busy !== ctl) return; const had = cmds.length && drop();
         for (const c of cmds) {
           if (!c || busy !== ctl) continue;
           if (c.op === 'undo') { if (!did.length && store.canUndo && now() - lastChange < C.WAIT.undo) { store.undo(); did.push('undo'); onChange(); first = first ?? now(); } continue; }
-          const done = store.run([c], { tag, at: now(), heard: heard + ' ' + u.text + ' ' + text });
-          if (!done.length && c.op !== 'no_change') lost.push(brief(c)); if (done.length) { did.push(brief(c)); first = first ?? now(); lastChange = now(); onChange(); }
+          const done = store.run([c], { tag, at: now(), heard: all(), written: big });
+          if (!done.length && c.op !== 'no_change') { lost.push(brief(c)); missed.push(c); } if (done.length) { did.push(brief(c)); first = first ?? now(); lastChange = now(); onChange(); }
         }
+        if (half ? show(half) : had) { first = first ?? now(); onChange(); }
       };
       try {
-        const res = await ask(C.prompt(store.page, recent, text), { signal: ctl.signal, onText: ({ text }) => take(read(text)) });
-        take(read(res.text)); onAI('ok');
-        log(text, 'claude', (first ?? now()) - at, did.join(', ') || (lost.length ? 'could not place: ' + lost.join(', ') : 'no change'));
+        const res = await ask(C.prompt(store.page, recent, text, big, check), { signal: ctl.signal, tier: big ? 'default' : null, onText: ({ text }) => take(read(text), C.partial(text)) });
+        take(read(res.text)); whole = true; if (!big || check) onAI('ok');
+        log(say, 'claude', (first ?? now()) - at, did.join(', ') || (lost.length ? 'could not place: ' + lost.join(', ') : 'no change'));
       } catch (e) {
         const code = e && e.code || 'upstream_error';
         if (code === 'rate_limited') { offUntil = now() + 60000; onAI('limited'); }
         else if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].includes(code)) { off = code; onAI('off'); }
         else if (code !== 'cancelled') onAI('error'); else onAI('ok');
-        log(text, 'claude', now() - t0, did.join(', ') || (code === 'cancelled' ? 'too slow, dropped' : 'failed: ' + code));
+        log(say, 'claude', now() - t0, did.join(', ') || (code === 'cancelled' ? 'too slow, dropped' : 'failed: ' + code));
       }
-      clearTimeout(giveUp); recent.push(text); recent = recent.slice(-4); busy = null; fresher(); if (queue.length) armBatch();
+      clearTimeout(giveUp); if (busy !== ctl) return; if (drop()) stale = true; pv = null; recent.push(big ? say : text); recent = recent.slice(-4); busy = null;
+      /* Long instructions get one look back at the finished page, for anything missed. It belongs to the same undo step. */
+      if (big && !check && whole && did.length) { queue.unshift({ text, at: now(), big: true, tag, check: missed.slice(0, 12) }); fresher(); return flush(); }
+      if (big) onAI('ok'); fresher(); if (queue.length) armBatch();
     }
-    return { hear, settle, undo() { const ok = store.undo(); u.ran = null; u.tag = 'u' + (++n); u.frozen = words(u.text).length; held = ''; if (ok) { lastChange = -1e9; onChange(); } return ok; },
-      setAsk(f) { ask = f; off = null; }, reset() { queue = []; topic = null; heard = ''; recent = []; held = ''; u = fresh(); if (busy) busy.abort(); }, get idle() { return !busy && !queue.length && !batchT; } };
+    /* Typed or pasted instructions for the whole page go to Claude as one job. */
+    function edit(text) { queue.push({ text: text.trim(), at: now(), big: true }); clearTimeout(batchT); batchT = null; flush(); }
+    return { hear, settle, edit, drop, undo() { drop(); const ok = store.undo(); u.ran = null; u.tag = 'u' + (++n); u.frozen = words(u.text).length; held = ''; if (ok) { lastChange = -1e9; onChange(); } return ok; },
+      setAsk(f) { ask = f; off = null; }, reset() { queue = []; topic = null; heard = ''; recent = []; held = ''; u = fresh(); drop(); pv = null; if (busy) { const b = busy; busy = null; b.abort(); } }, get idle() { return !busy && !queue.length && !batchT; } };
   };
-  const NAME = { web: 'web', table: 'table', chart: 'chart', cards: 'cards', flow: 'flowchart', text: 'text', notes: 'key point' };
-  const brief = c => c.op === 'add_block' ? 'new ' + (NAME[c.type] || c.type) : c.op === 'convert_block' ? 'changed to ' + (NAME[c.to] || c.to) : c.op === 'delete_block' ? 'deleted a block' : c.do === 'set' ? `${c.row} = ${c.value}` : `${c.do} ${c.items ? c.items.filter(Boolean).map(i => i.label || i).join(', ') || 'spots' : c.item || c.to || ''}`.trim();
+  const NAME = { heading: 'heading', para: 'paragraph', list: 'list', web: 'web', table: 'table', chart: 'chart', cards: 'cards', flow: 'flowchart', text: 'text', notes: 'key point' };
+  const brief = c => c.op === 'add_block' ? 'new ' + (NAME[c.type] || c.type) : c.op === 'convert_block' ? 'changed to ' + (NAME[c.to] || c.to) : c.op === 'move_block' ? 'moved a block' : c.op === 'replace_block' ? 'rebuilt a ' + (NAME[c.type] || 'block') : c.op === 'delete_block' ? 'deleted a block' : c.do === 'set' ? `${c.row} = ${c.value}` : `${c.do} ${c.items ? c.items.filter(Boolean).map(i => i.label || i).join(', ') || 'spots' : c.item || c.to || ''}`.trim();
   C.brief = brief;
 })(globalThis);
 
@@ -1030,7 +1184,20 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   const path = (k, seg, o = {}) => ({ k, kind: 'path', seg, dash: !!o.dash, color: o.color || 'ink', width: o.width || 2, hue: o.hue });
   const head = (k, x, y, dir) => ({ k, kind: 'head', x, y, dir });
 
+  /* "Week 1, Week 2" is an axis of weeks */
+  const MON = /^(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)$/i;
+  function axis(b) {
+    const l = b.rows.map(r => r.label || ''); if (b.x || b.head) return b.x || b.head; if (l.length < 2) return null; const w = l[0].split(' ')[0];
+    if (/^(?:week|month|quarter|day|sprint|phase|year)$/i.test(w) && l.every(x => new RegExp(`^${w} \\d+$`, 'i').test(x))) return w; if (l.every(x => MON.test(x))) return 'Month'; if (l.every(x => /^Q[1-4]$/.test(x))) return 'Quarter'; return l.every(x => /^(?:19|20)\d\d$/.test(x)) ? 'Year' : null;
+  }
+
   const LAY = {
+    heading(b, out) { const t = text(b.id + '.t', 0, 0, b.text, { size: [40, 27, 21][b.level - 1], w: 960, bold: true }); out.push(t); return [960, t.h]; },
+    para(b, out) { const t = text(b.id + '.t', 0, 0, b.text, { w: 900 }); out.push(t); return [960, t.h]; },
+    list(b, out) {
+      let y = 0; if (b.title) { out.push(text(b.id + '.t', 0, 0, b.title, { bold: true })); y = 34; }
+      b.items.forEach((i, n) => { const t = text(i.id, 32, y, i.text, { w: 868 }); out.push(b.ordered ? text(i.id + '.n', 0, y, n + 1 + '.', {}) : { k: i.id + '.o', kind: 'dot', x: 9, y: y + 11, r: 3 }, t); y += t.h + 9; }); return [960, y];
+    },
     notes(b, out) {
       out.push(text(b.id + '.t', 0, 0, 'Key points', { size: 24, bold: true })); let y = 44;
       b.items.forEach(i => { const t = text(i.id, 26, y, i.text, { w: 900 }); out.push({ k: i.id + '.o', kind: 'dot', x: 7, y: y + 11, r: 4 }, t); y += t.h + 12; }); return [960, y];
@@ -1088,9 +1255,9 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
 
     chart(b, out) {
       const col = b.columns[b.measure] || { label: '' }, vals = b.rows.map(r => C.num(r.cells[b.measure])), n = b.rows.length;
-      const title = col.label && b.title && !C.same(col.label, b.title) ? `${b.title}: ${col.label}` : col.label || b.title || '';
-      out.push(text(b.id + '.t', 0, 0, title, { size: 24, bold: true }));
-      const step = Math.min(160, Math.max(64, Math.floor(W / Math.max(1, n)))), bw = Math.min(88, step * 0.62), top = 78, H = 220, base = top + H;
+      const title = b.title || (b.bare ? '' : col.label) || '', ya = b.y || (b.bare || !C.same(col.label, title) ? col.label : null), xa = axis(b);
+      if (title) out.push(text(b.id + '.t', 0, 0, title, { size: 24, bold: true })); if (ya) out.push(text(b.id + '.ya', 0, title ? 38 : 0, ya, { size: 16, color: 'soft' }));
+      const step = Math.min(160, Math.max(64, Math.floor(W / Math.max(1, n)))), bw = Math.min(88, step * 0.62), top = title ? (ya ? 104 : 78) : ya ? 62 : 34, H = 220, base = top + H;
       const hi = Math.max(0, ...vals.filter(v => v != null)), lo = Math.min(0, ...vals.filter(v => v != null)), rng = hi - lo || 1, Y = v => top + (hi - v) / rng * H, zero = Y(0), total = Math.max(step * n, 240), pts = [];
       let foot = 0;
       b.rows.forEach((r, i) => {
@@ -1104,6 +1271,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       });
       if (pts.length > 1) out.unshift(path(b.id + '.ln', pts.map((p, i) => [i ? 'L' : 'M', ...p]), { width: 3, color: 'mark' }));
       out.push(path(b.id + '.ax', [['M', 0, zero], ['L', total, zero]], { color: 'edge' }));
+      if (xa) { const t = text(b.id + '.xa', total / 2, foot + 8, xa, { size: 16, align: 'center', color: 'soft' }); out.push(t); foot = t.y + t.h; }
       return [Math.max(total, tw(title, 24, true)), foot];
     },
 
@@ -1114,19 +1282,21 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
       /* a step nobody links to sits after the one before it, not on top of the start */
       let y0 = 0; if (b.title) { out.push(text(b.id + '.t', 0, 0, b.title, { size: 24, bold: true, edit: ['title'] })); y0 = 44; }
       const rows = {}, B = {}; let right = 0;
-      b.nodes.forEach(n => { const x = box(n.id, 0, 0, n.label, { w: NWF, fixed: true, edit: ['step', n.id] }), r = Math.floor(rank[n.id] / PER), c = rank[n.id] % PER; x.x = c * (NWF + GX); x.round = true; B[n.id] = { x, r, c }; const R = rows[r] = rows[r] || { cols: {} }; (R.cols[c] = R.cols[c] || []).push(x); right = Math.max(right, x.x + NWF); });
+      /* A long flow wraps onto a new row, but never between a question and its answers. */
+      const top = Math.max(0, ...Object.values(rank)), wide = r => b.nodes.filter(n => rank[n.id] === r).length > 1, spot = []; for (let r = 0, row = 0, from = 0; r <= top; r++) { if (r - from >= PER) { let cut = r; while (cut > from + 1 && wide(cut)) cut--; if (wide(cut)) cut = r; row++; for (let q = cut; q < r; q++) spot[q] = [row, q - cut]; from = cut; } spot[r] = [row, r - from]; }
+      b.nodes.forEach(n => { const x = box(n.id, 0, 0, n.label, { w: NWF, fixed: true, edit: ['step', n.id] }), [r, c] = spot[rank[n.id]]; x.x = c * (NWF + GX); x.round = !/\?$/.test(n.label || ''); if (!x.round) x.hue = 2; B[n.id] = { x, r, c }; const R = rows[r] = rows[r] || { cols: {} }; (R.cols[c] = R.cols[c] || []).push(x); right = Math.max(right, x.x + NWF); });
       const lanes = {}; [...back, ...fwd.filter(e => rank[e.to] - rank[e.from] > 1)].forEach(e => { const r = B[e.from].r; (lanes[r] = lanes[r] || []).push(e.id); });
-      let y = y0; Object.keys(rows).map(Number).sort((a, c) => a - c).forEach(r => { const R = rows[r], hs = Object.values(R.cols).map(l => l.reduce((a, x) => a + x.h, 0) + V * (l.length - 1)), h = Math.max(...hs); Object.values(R.cols).forEach(l => { let yy = y + (h - (l.reduce((a, x) => a + x.h, 0) + V * (l.length - 1))) / 2; l.forEach(x => { x.y = yy; yy += x.h + V; }); }); R.bottom = y + h; y += h + 34 + (lanes[r] ? lanes[r].length * 34 : 0); });
+      let y = y0; Object.keys(rows).map(Number).sort((a, c) => a - c).forEach(r => { const R = rows[r], hs = Object.values(R.cols).map(l => l.reduce((a, x) => a + x.h, 0) + V * (l.length - 1)), h = Math.max(...hs); Object.values(R.cols).forEach(l => { let yy = y + (h - (l.reduce((a, x) => a + x.h, 0) + V * (l.length - 1))) / 2; l.forEach(x => { x.y = yy; yy += x.h + V; }); }); R.top = y; R.bottom = y + h; y += h + 34 + (lanes[r] ? lanes[r].length * 34 : 0); });
       let bottom = 0; const shapes = [];
       b.edges.forEach(e => {
         const f = B[e.from], t = B[e.to], a = f.x, z = t.x, direct = order[e.from] < order[e.to] && rank[e.to] - rank[e.from] === 1;
         if (direct && f.r === t.r) {
           const x1 = a.x + a.w, y1 = a.y + a.h / 2, x2 = z.x, y2 = z.y + z.h / 2, m = (x1 + x2) / 2;
           shapes.push(path(e.id, [['M', x1, y1], ['C', m, y1, m, y2, x2 - 9, y2]], { color: 'edge' }), head(e.id + '.h', x2, y2, 'r'));
-          if (e.label) { const l = text(e.id + '.t', m - 4, 0, e.label, { size: 14, w: GX - 6, align: 'center', color: 'mark', edit: ['edge', e.id] }); l.y = Math.min((y1 + y2) / 2 - l.h - 4, 1e9) + (y1 === y2 ? 0 : (y2 > y1 ? -6 : -6)); shapes.push(l); }
+          if (e.label) { const l = text(e.id + '.t', m - 4, 0, e.label, { size: 14, w: GX - 6, align: 'center', color: 'mark', edit: ['edge', e.id] }); l.y = Math.min((y1 + y2) / 2 - l.h - 4, 1e9) ; if (y1 !== y2) { l.plate = true; l.y = (y1 + y2) / 2 - l.h / 2; } shapes.push(l); }
         } else {
           const k = lanes[f.r] ? lanes[f.r].indexOf(e.id) : -1;
-          if (direct) { const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = z.x + z.w / 2, y2 = z.y, m = y2 - 17; shapes.push(path(e.id, [['M', x1, y1], ['L', x1, m], ['L', x2, m], ['L', x2, y2 - 9]], { color: 'edge' }), head(e.id + '.h', x2, y2, 'd')); if (e.label) shapes.push(text(e.id + '.t', (x1 + x2) / 2, m - 20, e.label, { size: 14, align: 'center', color: 'mark', edit: ['edge', e.id] })); return; }
+          if (direct) { const x1 = a.x + a.w / 2, y1 = a.y + a.h, x2 = z.x + z.w / 2, y2 = z.y, m = rows[t.r].top - 17; shapes.push(path(e.id, [['M', x1, y1], ['L', x1, m], ['L', x2, m], ['L', x2, y2 - 9]], { color: 'edge' }), head(e.id + '.h', x2, y2, 'd')); if (e.label) shapes.push(text(e.id + '.t', (x1 + x2) / 2, m - 20, e.label, { size: 14, align: 'center', color: 'mark', edit: ['edge', e.id] })); return; }
           const lane = rows[f.r].bottom + 26 + k * 34, self = e.from === e.to, x1 = a.x + a.w * (self ? 0.75 : 0.6) + k * 6, x2 = z.x + z.w * (self ? 0.25 : 0.4) - k * 6;
           const up = f.r === t.r, y2 = up ? z.y + z.h : z.y, dir = up || t.r < f.r ? 'u' : 'd';
           if (up) shapes.push(path(e.id, [['M', x1, a.y + a.h], ['L', x1, lane], ['L', x2, lane], ['L', x2, z.y + z.h + 9]], { color: 'edge' }), head(e.id + '.h', x2, z.y + z.h, 'u'));
@@ -1141,7 +1311,9 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
     }
   };
   C.layout = b => { const out = [], [w, h] = LAY[b.type](b, out); return { w: Math.ceil(w) + 4, h: Math.ceil(h) + 4, items: out }; };
-  C.describe = b => { const l = x => x || 'empty'; if (b.type === 'text') return b.text; if (b.type === 'notes') return 'Key points: ' + b.items.map(i => i.text).join('; '); if (b.type === 'web') { const f = n => l(n.label) + (n.note ? ' (' + n.note + ')' : '') + (n.children.length ? ', made up of ' + n.children.map(f).join('; ') : ''); return 'Web: ' + f(b.root); } if (b.type === 'cards') return `Cards${b.title ? ', ' + b.title : ''}: ` + b.items.map(i => l(i.label)).join(', '); if (b.type === 'flow') return 'Flowchart: ' + b.edges.map(e => `${b.nodes.find(n => n.id === e.from).label} to ${b.nodes.find(n => n.id === e.to).label}${e.label ? ' if ' + e.label : ''}`).join(', '); return `${b.type === 'table' ? 'Table' : 'Chart'}: ` + b.rows.map(r => `${l(r.label)} ${r.cells.map((v, k) => `${b.columns[k].label || ''} ${l(v)}`).join(', ')}`).join('; '); };
+  /* Under a heading that already says it, a drawing does not repeat its title. */
+  C.shown = page => { let h = null; return page.blocks.map(b => { if (b.type === 'heading') { h = b.text; return b; } return h && (b.title ? C.same(b.title, h) : b.type === 'chart') ? { ...b, title: null, bare: true } : b; }); };
+  C.describe = b => { const l = x => x || 'empty'; if (b.type === 'heading' || b.type === 'para') return b.text; if (b.type === 'list') return 'List: ' + b.items.map(i => i.text).join('; '); if (b.type === 'text') return b.text; if (b.type === 'notes') return 'Key points: ' + b.items.map(i => i.text).join('; '); if (b.type === 'web') { const f = n => l(n.label) + (n.note ? ' (' + n.note + ')' : '') + (n.children.length ? ', made up of ' + n.children.map(f).join('; ') : ''); return 'Web: ' + f(b.root); } if (b.type === 'cards') return `Cards${b.title ? ', ' + b.title : ''}: ` + b.items.map(i => l(i.label)).join(', '); if (b.type === 'flow') return 'Flowchart: ' + b.edges.map(e => `${b.nodes.find(n => n.id === e.from).label} to ${b.nodes.find(n => n.id === e.to).label}${e.label ? ' if ' + e.label : ''}`).join(', '); return `${b.type === 'table' ? 'Table' : 'Chart'}: ` + b.rows.map(r => `${l(r.label)} ${r.cells.map((v, k) => `${b.columns[k].label || ''} ${l(v)}`).join(', ')}`).join('; '); };
 
   /* ---- screen ---- */
   const NS = 'http://www.w3.org/2000/svg', el = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
@@ -1174,16 +1346,27 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   };
 
   /* ---- PDF ---- */
-  const COL = { ink: [28, 32, 36], mark: [62, 99, 221], rule: [224, 225, 230], edge: [139, 141, 152] }, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const COL = { ink: [28, 32, 36], mark: [62, 99, 221], rule: [224, 225, 230], soft: [96, 100, 108], edge: [139, 141, 152] }, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   C.pdf = function (JsPDF, fonts, page, title) {
-    const doc = new JsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape', compress: true });
+    const written = page.blocks.some(b => b.type === 'heading'), doc = new JsPDF({ unit: 'pt', format: 'a4', orientation: written ? 'portrait' : 'landscape', compress: true });
     let face = 'helvetica'; if (fonts) { doc.addFileToVFS('r.ttf', fonts[0]); doc.addFont('r.ttf', 'CP', 'normal'); doc.addFileToVFS('b.ttf', fonts[1]); doc.addFont('b.ttf', 'CP', 'bold'); face = 'CP'; }
     const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight(), M = 40, safe = s => fonts ? s : s.replace(/₹\s?/g, 'Rs ').replace(/[→]/g, '>');
     let y = M; const parts = [];
-    [...page.blocks.filter(b => b.type !== 'notes'), ...page.blocks.filter(b => b.type === 'notes')].forEach(b => { if (b.type === 'table' && b.rows.length > 14) for (let i = 0; i < b.rows.length; i += 14) parts.push({ ...b, rows: b.rows.slice(i, i + 14) }); else parts.push(b); });
-    parts.forEach(b => {
-      const L = C.layout(b), k = Math.min(0.74, (PW - 2 * M) / L.w, (PH - 2 * M) / L.h);
-      if (y > M && y + L.h * k > PH - M) { doc.addPage(); y = M; }
+    [...C.shown(page).filter(b => b.type !== 'notes'), ...page.blocks.filter(b => b.type === 'notes')].forEach(b => { if (b.type === 'table' && b.rows.length > 14) for (let i = 0; i < b.rows.length; i += 14) parts.push({ ...b, rows: b.rows.slice(i, i + 14) }); else parts.push(b); });
+    /* A page with headings prints as an upright document. Page breaks are chosen for the whole document at once: as few pages as possible, sections kept
+       whole, the space spread evenly. Drawings may shrink a little to stay with their section. */
+    const W = PW - 2 * M, H = PH - 2 * M, base = written ? W / 960 : 0.74, SHRINK = written ? 0.78 : 0.9;
+    const it = parts.map((b, i) => { const L = C.layout(b), k = Math.min(base, W / L.w, H / L.h), next = parts[i + 1], head = b.type === 'heading'; return { b, L, k, h: L.h * k, text: C.DOC.includes(b.type), head, gap: head ? 10 : next && next.type === 'heading' ? (next.level === 3 ? 18 : 26) : C.DOC.includes(b.type) ? 13 : 22 }; });
+    const fit = (i, j) => { let t = 0, d = 0; for (let n = i; n < j; n++) { if (it[n].text) t += it[n].h; else d += it[n].h; if (n < j - 1) t += it[n].gap; } const s = d && t + d > H ? (H - t) / d : 1; return t > H || s < SHRINK ? null : { s, left: H - t - d * s }; };
+    const best = [{ cost: 0 }], N = it.length;
+    for (let j = 1; j <= N; j++) for (let i = j - 1; i >= 0; i--) {
+      const f = fit(i, j) || (j === i + 1 ? { s: 1, left: 0 } : null); if (!f) break; if (!best[i]) continue;
+      const apart = written && j < N && !it[j].head, cut = j < N && it[j - 1].head ? 1e7 : apart ? 1e5 : 0;
+      const cost = best[i].cost + 1e6 + f.left * f.left + ((1 - f.s) * 500) ** 2 + cut; if (!best[j] || cost < best[j].cost) best[j] = { cost, i, s: f.s };
+    }
+    const starts = new Map(); for (let j = N; j > 0; j = best[j].i) starts.set(best[j].i, best[j].s); let shrink = 1;
+    it.forEach(({ b, L, k: k0, text: words, gap }, i) => {
+      if (starts.has(i)) { shrink = starts.get(i); if (i) { doc.addPage(); y = M; } } const k = words ? k0 : k0 * shrink;
       const X = v => M + v * k, Y = v => y + v * k, col = c => COL[c] || COL.ink;
       const put = (it, x, y0, align) => { doc.setFont(face, it.bold ? 'bold' : 'normal'); doc.setFontSize(it.size * k); it.lines.forEach((l, i) => doc.text(safe(l), X(x), Y(y0 + it.size * 0.95 + i * it.size * LH), { align })); };
       L.items.forEach(it => {
@@ -1196,7 +1379,7 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
         else if (it.kind === 'head') { doc.setFillColor(...COL.edge); const p = { r: [[0, 0], [-11, -6], [-11, 6]], d: [[0, 0], [-6, -11], [6, -11]], u: [[0, 0], [-6, 11], [6, 11]] }[it.dir].map(([a, c]) => [X(it.x + a), Y(it.y + c)]); doc.triangle(...p[0], ...p[1], ...p[2], 'F'); }
         else if (it.kind === 'path') { let c = null; it.seg.forEach(s => { if (s[0] === 'M') c = [s[1], s[2]]; else if (s[0] === 'L') { doc.line(X(c[0]), Y(c[1]), X(s[1]), Y(s[2])); c = [s[1], s[2]]; } else { doc.lines([[(s[1] - c[0]) * k, (s[2] - c[1]) * k, (s[3] - c[0]) * k, (s[4] - c[1]) * k, (s[5] - c[0]) * k, (s[6] - c[1]) * k]], X(c[0]), Y(c[1])); c = [s[5], s[6]]; } }); }
       });
-      y += L.h * k + 30;
+      y += L.h * k + gap;
     });
     doc.setProperties({ title: title || 'Clack page' }); return doc;
   };
@@ -1230,5 +1413,6 @@ a.go{text-decoration:none}#land .who{font-size:15px;margin:16px 0 0}
   document.querySelectorAll('nav a').forEach(a => { a.onclick = e => { e.preventDefault(); document.querySelector(a.getAttribute('href')).scrollIntoView(); }; });
 }
 </script>
+<!--signed-in-->
 </body>
 </html>
