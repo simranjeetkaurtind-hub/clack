@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clack</title>
+<style>
+/* Look: shadcn/ui (MIT) tokens, Radix Colors (MIT), Lucide icons (ISC), Geist typeface (SIL OFL). */
+@font-face{font-family:Geist;src:url(fonts/Geist-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Geist;src:url(fonts/Geist-SemiBold.ttf);font-weight:600;font-display:swap}
+:root{color-scheme:light;--bg:#fafafa;--card:#fff;--ink:#1c2024;--primary:oklch(.205 0 0);--muted:oklch(.97 0 0);--soft:#60646c;--border:oklch(.922 0 0);--ring:oklch(.708 0 0);--accent:#3e63dd;--live:#e5484d;--edge:#8b8d98;--r:10px;--type:Geist,Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--bg);color:var(--ink);font:16px/1.5 var(--type);overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+main:focus{outline:none}
+header{display:flex;align-items:center;gap:10px;height:56px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--border)}
+header h1{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:600;letter-spacing:-.02em;margin:0}
+header h1 svg{width:26px;height:26px}
+#note{font-size:14px;font-weight:600;padding:4px 12px;background:#feebec;color:#ce2c31;border-radius:99px}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--muted)}.btn .ic{width:16px;height:16px}
+.btn.dark{background:var(--primary);border-color:transparent;color:#fff}.btn.dark:hover{background:oklch(.3 0 0)}
+button:disabled{opacity:.4;cursor:default}
+main{overflow:auto;overflow-anchor:none;scrollbar-width:thin;background:radial-gradient(#d9d9e0 1px,transparent 1.2px) 0 0/22px 22px var(--bg)}
+#page{max-width:1500px;margin:auto;padding:28px 28px 45vh;display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+#page.has{grid-template-columns:minmax(0,1fr) 300px}
+#blocks{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+section,#points{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;box-shadow:0 1px 2px #0000000a}
+section{scroll-margin:24px;transition:border-color .3s,box-shadow .3s}
+section.now{border-color:#abbdf9;box-shadow:0 0 0 3px #edf2fe}
+.draw{display:block;max-width:100%;overflow:visible;font-family:var(--type)}
+.draw g{transition:transform .22s ease}
+.draw rect{transition:width .22s ease,height .22s ease}
+.path path{fill:none;stroke:var(--ink);transition:d .22s ease;stroke-linejoin:round}
+.path.c-edge path{stroke:var(--edge)}.path.c-rule path{stroke:#e0e1e6}.path.c-mark path{stroke:var(--accent)}
+.head path{fill:var(--edge)}
+.box rect{fill:#fff;stroke:var(--edge);stroke-width:1.5}
+.box.solid rect{fill:var(--ink);stroke:var(--ink)}.box.solid text{fill:#fff}
+.bar rect,.dot circle{fill:var(--accent)}
+.plate{fill:#fff}
+.draw text{fill:var(--ink);white-space:pre}.draw .c-soft text{fill:var(--soft)}.c-mark text{fill:var(--accent)}
+.h0 rect{fill:#edf2fe;stroke:#abbdf9}.h0 text{fill:#1f2d5c}.path.h0 path{stroke:#abbdf9}
+.h1 rect{fill:#e0f8f3;stroke:#83cdc1}.h1 text{fill:#0d3d38}.path.h1 path{stroke:#83cdc1}
+.h2 rect{fill:#ffefd6;stroke:#f5ae73}.h2 text{fill:#582d1d}.path.h2 path{stroke:#f5ae73}
+.h3 rect{fill:#fee9f5;stroke:#e7acd0}.h3 text{fill:#651249}.path.h3 path{stroke:#e7acd0}
+.h4 rect{fill:#def7f9;stroke:#7dcedc}.h4 text{fill:#0d3c48}.path.h4 path{stroke:#7dcedc}
+.box.empty rect,.gap rect{fill:#fff;stroke:#b9bbc6;stroke-width:1.5;stroke-dasharray:5 5}
+.path.dash path{stroke-dasharray:5 5;stroke:#b9bbc6}
+.can{cursor:text}
+@keyframes ring{from{stroke:var(--accent);stroke-width:4}}@keyframes ink{from{fill:var(--accent)}}@keyframes in{from{opacity:0}}@keyframes tint{from{background:#edf2fe}}
+.fresh.box rect{animation:ring 2s ease-out}.fresh.text text{animation:ink 2s ease-in}.born{animation:in .25s ease-out}
+/* A page with headings is one document on one sheet. */
+section>:is(h1,h2,h3,p,ul,ol){margin:0;max-width:46em;overflow-wrap:anywhere;cursor:text;border-radius:6px}
+section h1{font-size:clamp(30px,4vw,42px);line-height:1.1;letter-spacing:-.03em;font-weight:600;max-width:none!important}
+section h2{font-size:25px;line-height:1.2;letter-spacing:-.02em;font-weight:600}section h3{font-size:19px;line-height:1.3;font-weight:600}
+section>:is(p,ul,ol){font-size:17px;line-height:1.6}section>:is(ul,ol){padding-left:1.5em}section li{padding:3px 0 3px 4px}section li::marker{color:var(--soft)}.lt{display:block;margin-bottom:6px}
+section>.fresh,section li.fresh{animation:tint 2s ease-in}
+#blocks.doc{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 1px 2px #0000000a;padding:clamp(20px,4.5vw,56px);gap:0}
+#blocks.doc section{border:0;box-shadow:none;border-radius:0;padding:0;margin-top:22px}#blocks.doc section:first-child{margin-top:0}
+#blocks.doc .is-heading:has(h2){margin-top:52px}#blocks.doc .is-heading:has(h3){margin-top:32px}#blocks.doc .is-heading+section{margin-top:12px}#blocks.doc .is-heading:has(h1)+.is-para p{font-size:20px;line-height:1.5;color:var(--soft)}
+#hear{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);max-width:min(760px,calc(100% - 32px));display:flex;align-items:center;gap:10px;background:#1c2024eb;color:#fff;border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35;z-index:3;pointer-events:none}
+#hear:not(.busy):has(#words:empty){display:none}#hear i{display:none;font-style:normal;color:#abbdf9;white-space:nowrap}#hear.busy i{display:block}
+#points{padding:20px;position:sticky;top:28px}
+#points h2{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;margin:0 0 12px}
+#points h2 .ic{color:#cc4e00;width:18px;height:18px}
+#points ul{list-style:none;margin:0;padding:0}
+#points li{position:relative;padding:7px 8px 7px 22px;border-radius:8px;line-height:1.4;overflow-wrap:anywhere}
+#points li::before{content:"";position:absolute;left:7px;top:15px;width:6px;height:6px;border-radius:50%;background:#f76b15}
+#points li:hover{background:var(--muted)}
+#points li.fresh{animation:tint 2.4s ease-in}
+#points p{margin:0;color:var(--soft);font-size:14px}
+#edit{position:fixed;border:1px solid var(--accent);box-shadow:0 0 0 3px #edf2fe;border-radius:8px;background:#fff;padding:7px 10px;font-size:16px;z-index:5;height:40px;outline:none;resize:none}
+#dock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:6px;background:var(--card);border:1px solid var(--border);border-radius:18px;box-shadow:0 8px 28px #0000001f,0 1px 3px #0000000f;z-index:3}
+#dock [aria-expanded=true]::after{display:none!important}
+#dock i{width:1px;height:24px;background:var(--border);margin:0 4px;flex:none}
+#dock button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:none;cursor:pointer;position:relative}
+#dock button:hover:not(:disabled){background:var(--muted)}
+#dock button[data-tip]:hover::after,#dock button[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:54px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font-size:13px;padding:4px 10px;border-radius:7px;white-space:nowrap;pointer-events:none}
+#dock [aria-pressed=true],#dock [aria-expanded=true]{background:var(--muted)}
+[aria-pressed=false]>.on,[aria-pressed=true]>.off{display:none}
+#dock #light{display:flex;align-items:center;gap:9px;width:auto;padding:0 16px;background:var(--primary);color:#fff;font-weight:600;white-space:nowrap}
+#dock #light:hover{background:oklch(.3 0 0)}
+#light .ic{width:18px;height:18px}#light .live{display:none;width:10px;height:10px;border-radius:50%;background:#fff;margin:0 4px}
+#dock #light.on{background:var(--live)}#dock #light.on:hover{background:#dc3e42}
+#light.on .ic{display:none}#light.on .live{display:block}#light.hear .live{box-shadow:0 0 0 5px #ffffff59}
+kbd{font:inherit;font-size:12px;font-weight:400;border:1px solid #ffffff59;border-radius:5px;padding:0 6px;line-height:18px}
+#home{display:flex;align-items:center;gap:9px;border:0;background:none;padding:0;font:inherit;letter-spacing:inherit;cursor:pointer}
+/* Start page */
+#land{display:none;grid-row:1/-1;overflow:auto;background:#fff;scroll-behavior:smooth}
+body.home>#land{display:block}body.home>:is(header,main,#dock,#log,#hear){display:none}
+#land h2{font-size:clamp(30px,3.4vw,44px);line-height:1.08;letter-spacing:-.035em;font-weight:600;margin:0;text-wrap:balance}
+.top,.band,#land footer{padding-inline:max(20px,calc((100% - 1200px)/2))}
+.top{background:#3e63dd;color:#fff;padding-bottom:36px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:56px;align-items:center}
+nav{grid-column:1/-1;display:flex;align-items:center;gap:28px;height:76px;font-size:15px}
+nav b{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600;letter-spacing:-.02em;margin-right:auto}nav b svg{width:28px;height:28px}
+nav a{color:#fff;text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+.hero{padding:24px 0 48px}
+#land .hero h2{font-size:clamp(38px,4.7vw,62px);line-height:1.02}
+.hero p{font-size:19px;margin:22px 0 30px;max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.go,.last{display:inline-flex;align-items:center;gap:10px;height:54px;padding:0 24px;border-radius:14px;border:0;font-size:17px;font-weight:600;cursor:pointer;background:#1c2024;color:#fff}
+.go:hover{background:#000}.last{background:none;box-shadow:inset 0 0 0 1.5px #ffffff99}.last:hover{background:#ffffff1f}
+#land :focus-visible{outline-color:#1c2024}.top :focus-visible,.blue :focus-visible{outline-color:#fff}
+.win{background:#fff;color:var(--ink);border-radius:20px;overflow:hidden;box-shadow:0 24px 60px #0d1b5259}
+.scene{height:400px;padding:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:18px 28px;align-items:center;background:radial-gradient(#d9d9e0 1px,transparent 1.2px) 0 0/22px 22px #fff}
+.scene svg:not(.ic){max-width:100%;max-height:100%;justify-self:center}
+#s2{grid-column:1/-1;margin:0;display:flex;align-items:center;gap:10px;min-height:50px;font-weight:600;opacity:0;transition:opacity .25s;background:#fff1e7;color:#582d1d;border-radius:12px;padding:12px 16px}#s2.up{opacity:1}#s2 .ic{color:#cc4e00}
+.cap{display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 26px;background:#1c2024;color:#fff;font-size:17px;line-height:1.35}
+.cap i{width:12px;height:12px;border-radius:50%;background:#ff6369;flex:none}
+.top figcaption{color:#fff}#again{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:6px}
+.band{padding-block:clamp(48px,6vw,84px)}
+.band ol,.band ul{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:32px 40px}
+.band ol{grid-template-columns:repeat(3,minmax(0,1fr));font-size:17px;color:var(--soft)}
+.band ol li{border-top:3px solid #3e63dd;padding-top:18px}
+.band ol b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin-bottom:6px}
+#what{background:#f0f0f3}
+.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
+.kinds article{background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.kinds .pic{height:210px;padding:22px;display:grid;place-items:center}
+.kinds .pic svg{max-width:100%;max-height:166px}
+.kinds h3{margin:0;padding:0 22px;font-size:19px;font-weight:600}
+.kinds p{margin:4px 0 0;padding:0 22px 22px;color:var(--soft)}
+.kinds .dotted{padding:14px 18px;border-radius:12px;background:#fff1e7;color:#582d1d;font-size:18px;font-weight:600;line-height:1.35}
+.blue{background:#3e63dd;color:#fff;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 56px;align-items:center}
+.blue p{font-size:18px;margin:16px 0 0}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);font-size:18px}
+dt,dd{margin:0;padding:15px 0;border-bottom:1px solid #ffffff4d}dt{font-weight:600;padding-right:24px}
+#know ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+#know li{display:flex;gap:14px;color:var(--soft)}#know li b{display:block;color:var(--ink);font-size:18px;font-weight:600}#know li .ic{color:#3e63dd;width:24px;height:24px}
+#land footer{display:flex;justify-content:space-between;align-items:center;padding-block:28px;border-top:1px solid var(--border);font-weight:600}
+@media(max-width:900px){.top,.blue{grid-template-columns:minmax(0,1fr)}.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:12px 0 32px}}
+@media(max-width:640px){nav a{display:none}.scene{padding:18px;height:530px;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,4fr) minmax(0,5fr) auto}.cap{padding:12px 18px;font-size:16px}.band ol,.kinds,#know ul{grid-template-columns:minmax(0,1fr)}.go,.last{width:100%;justify-content:center}#land footer .go{width:auto}dl{grid-template-columns:minmax(0,1fr)}dt{border:0;padding-bottom:0}dd{padding-top:2px}}
+figure{margin:0}figcaption{font-size:14px;color:var(--soft);margin-top:12px;text-align:center}
+#log{position:fixed;right:20px;top:76px;bottom:92px;width:min(460px,calc(100% - 40px));background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:0 12px 40px #00000026;padding:20px;overflow:auto;z-index:4}
+#log h2{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600;margin:0 0 14px}
+#log h2 button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:8px;background:none;cursor:pointer}#log h2 button:hover{background:var(--muted)}
+#log form{display:grid;gap:8px;justify-items:end}
+#log textarea{width:100%;height:92px;resize:vertical;border:1px solid var(--border);border-radius:8px;padding:9px 12px;background:#fff}
+#log .btn{height:40px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#mic,#sum{margin:12px 0 0;font-size:14px;color:var(--soft)}#sum{color:var(--ink)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}th{color:var(--soft);font-weight:600;overflow-wrap:normal}td:nth-child(2),td:nth-child(3){white-space:nowrap}
+dialog{border:1px solid var(--border);border-radius:16px;padding:28px;max-width:520px;width:calc(100% - 32px);color:var(--ink);background:#fff;box-shadow:0 20px 60px #0000003d}
+dialog::backdrop{background:#00000080}
+dialog h2{margin:0 0 16px;font-size:22px;font-weight:600;letter-spacing:-.02em}
+dialog ul{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:14px}dialog li{display:flex;gap:12px;color:var(--soft)}dialog li b{display:block;color:var(--ink);font-weight:600}dialog li .ic{margin-top:2px;color:var(--ink)}
+dialog .btn{height:44px;width:100%;font-size:16px}
+@media(max-width:1080px){#page.has{grid-template-columns:minmax(0,1fr)}#points{position:static}}
+@media(max-width:640px){#page{padding:14px 14px 45vh}section{padding:18px}header{padding:0 14px}#dock i,#light kbd{display:none}#dock{gap:0;bottom:12px}#dock button{width:42px}#dock #light{padding:0 12px}#log{right:10px;left:10px;width:auto}}
+@media(prefers-reduced-motion:reduce){*,.draw *{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="home">
+<div id="land">
+  <div class="top">
+    <nav aria-label="Start page"><b><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8" fill="#1c2024"/><path d="M8 13C13 13 12 7.5 18 7.500M8 13H18M8 13C13 13 12 18.5 18 18.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="7.5" cy="13" r="2.6" fill="#fff"/><circle cx="18.5" cy="7.5" r="2.2" fill="#8da4ef"/><circle cx="18.5" cy="13" r="2.2" fill="#53b9ab"/><circle cx="18.5" cy="18.5" r="2.2" fill="#ff9d57"/></svg>Clack</b><a href="#how">How it works</a><a href="#what">What it draws</a><a href="#know">Before a call</a></nav>
+    <div class="hero">
+      <h2>Clack draws what you explain on a call</h2>
+      <p>Share this page in Meet, Teams or Zoom and talk as you normally do. Diagrams, tables, charts and key points appear while you speak, so nobody has to picture it.</p>
+      <div class="cta"><button class="go" id="start"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></svg>Start listening</button><button class="last" id="last" hidden>Open last page</button></div>
+    </div>
+    <figure>
+      <div class="win" role="img" aria-label="Example: a product manager talks, and Clack draws the team, a chart of people and a key point.">
+        <div class="scene"><svg id="s0" class="draw"></svg><svg id="s1" class="draw"></svg><p id="s2"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></svg><span></span></p></div>
+        <div class="cap"><i></i><span id="cap"></span></div>
+      </div>
+      <figcaption>An example, drawn by Clack itself. <button id="again">Play again</button></figcaption>
+    </figure>
+  </div>
+  <div class="band" id="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><b>Start listening</b>You get a blank canvas, and Clack hears you through your microphone.</li>
+      <li><b>Share the window</b>Everyone on the call watches the same canvas.</li>
+      <li><b>Just talk</b>Clack picks the right shape for what you say and draws it. Small talk is left out.</li>
+    </ol>
+  </div>
+  <div class="band" id="what">
+    <h2>What it draws</h2>
+    <div class="kinds" id="kinds"></div>
+  </div>
+  <div class="band blue">
+    <div><h2>Change it by talking</h2><p>No mouse and no menus while you present. When the call ends, save the page as a PDF.</p></div>
+    <dl>
+      <dt>“Make that a table”</dt><dd>changes the shape</dd>
+      <dt>“Actually, support has 14”</dt><dd>fixes a number</dd>
+      <dt>“Remove the last point”</dt><dd>takes something off</dd>
+      <dt>“Undo that”</dt><dd>goes one step back</dd>
+    </dl>
+  </div>
+  <div class="band" id="know">
+    <h2>Before a call</h2>
+    <ul>
+    <li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2" /> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2" /> <path d="m2 2 20 20" /> <path d="M9 9v3a3 3 0 0 0 5.12 2.12" /></svg><span><b>Muting the call does not mute Clack</b>Press Space to pause it. The button is red while it can hear you.</span></li>
+    <li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></svg><span><b>Wear headphones</b>Otherwise it may draw what other people say.</span></li>
+    <li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /> <path d="M14 4v4" /> <path d="M18 4v4" /> <path d="M2 8h20" /></svg><span><b>Keep this window visible</b>Open it in its own window and share that window. Pause Clack when you are not using it.</span></li>
+    <li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg><span><b>Your voice goes to a speech service</b>Your browser turns it into text. Chrome and Edge use Google’s and Microsoft’s servers for that. Clack stores no audio.</span></li>
+  </ul>
+  </div>
+  <!--signed-in-->
+  <footer><span>Clack</span><button class="go"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></svg>Start listening</button></footer>
+</div>
+<header>
+  <h1><button id="home" title="Back to the start page"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="8" fill="#1c2024"/><path d="M8 13C13 13 12 7.5 18 7.500M8 13H18M8 13C13 13 12 18.5 18 18.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="7.5" cy="13" r="2.6" fill="#fff"/><circle cx="18.5" cy="7.5" r="2.2" fill="#8da4ef"/><circle cx="18.5" cy="13" r="2.2" fill="#53b9ab"/><circle cx="18.5" cy="18.5" r="2.2" fill="#ff9d57"/></svg>Clack</button></h1>
+  <span id="note" role="status" hidden></span>
+  <span class="sp"></span>
+  <button class="btn dark" id="pdf"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg><span id="pdfT">Save PDF</span></button>
+</header>
+<main id="main" tabindex="-1">
+  <div id="page">
+    <div id="blocks"></div>
+    <aside id="points" hidden><h2><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></svg>Key points</h2><p id="none">Important points with nothing to draw are listed here.</p><ul id="list"></ul></aside>
+  </div>
+</main>
+<div id="hear" aria-hidden="true"><i>Claude is drawing</i><span id="words"></span></div>
+<div id="dock" role="toolbar" aria-label="Clack controls">
+  <button id="light" aria-live="polite"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></svg><span class="live"></span><span id="state">Start listening</span><kbd>Space</kbd></button>
+  <i></i>
+  <button id="undo" data-tip="Undo (Z)" aria-label="Undo"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></svg></button>
+  <button id="redo" data-tip="Redo (Shift+Z)" aria-label="Redo"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5" /> <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13" /></svg></button>
+  <i></i>
+  <button id="new" data-tip="New page" aria-label="New page"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /> <path d="M14 2v5a1 1 0 0 0 1 1h5" /> <path d="M9 15h6" /> <path d="M12 18v-6" /></svg></button>
+  <button id="sound" data-tip="Typing sounds" aria-label="Typing sounds" aria-pressed="false"><svg class="ic on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg><svg class="ic off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></svg></button>
+  <button id="panel" data-tip="Type and test (L)" aria-label="Type and test" aria-expanded="false" aria-controls="log"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8h.01" /> <path d="M12 12h.01" /> <path d="M14 8h.01" /> <path d="M16 12h.01" /> <path d="M18 8h.01" /> <path d="M6 8h.01" /> <path d="M7 16h10" /> <path d="M8 12h.01" /> <rect width="20" height="16" x="2" y="4" rx="2" /></svg></button>
+</div>
+<aside id="log" hidden>
+  <h2>Type and test<button id="shut" aria-label="Close"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></h2>
+  <form id="typed"><textarea id="line" aria-label="Type a phrase, or paste instructions for the whole page" placeholder="Type it as you’d say it, or paste instructions for the whole page"></textarea><button class="btn dark">Draw it</button></form>
+  <div class="row"><button class="btn" id="demo">Play the demo script</button><button class="btn" id="test">Test phrases with Claude</button><button class="btn" id="copy">Copy results</button></div>
+  <p id="mic"></p>
+  <p id="sum"></p>
+  <div class="scroll"><table><thead><tr><th>Heard</th><th>Drawn by</th><th>Time</th><th>What changed</th></tr></thead><tbody id="rows"></tbody></table></div>
+</aside>
+<dialog id="ready">
+  <h2>Before you start listening</h2>
+  <ul>
+    <li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19v3" /> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33" /> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2" /> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2" /> <path d="m2 2 20 20" /> <path d="M9 9v3a3 3 0 0 0 5.12 2.12" /></svg><span><b>Muting the call does not mute Clack</b>Press Space to pause it. The button is red while it can hear you.</span></li>
+    <li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" /></svg><span><b>Wear headphones</b>Otherwise it may draw what other people say.</span></li>
+    <li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /> <path d="M14 4v4" /> <path d="M18 4v4" /> <path d="M2 8h20" /></svg><span><b>Keep this window visible</b>Open it in its own window and share that window. Pause Clack when you are not using it.</span></li>
+    <li><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg><span><b>Your voice goes to a speech service</b>Your browser turns it into text. Chrome and Edge use Google’s and Microsoft’s servers for that. Clack stores no audio.</span></li>
+  </ul>
+  <button class="btn dark" id="begin">Start listening</button>
+</dialog>
+<script src="lab.js"></script>
+<script src="engine.js"></script>
+<script src="rules.js"></script>
+<script src="ai.js"></script>
+<script src="session.js"></script>
+<script src="draw.js"></script>
+<script src="speech.js"></script>
+<script src="phrases.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

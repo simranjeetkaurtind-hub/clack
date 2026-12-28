@@ -2,12 +2,15 @@
   "name": "clack",
   "version": "1.0.0",
   "private": true,
-  "description": "Start page for Clack. The app itself runs on Claude.",
+  "description": "Clack for Coditas Lab: draws what you explain on a call.",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "start": "node server.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
   }
 }
